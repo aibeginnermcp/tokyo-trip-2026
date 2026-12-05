@@ -163,14 +163,21 @@ a:hover{text-decoration:underline}
 .deal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
 .deal-card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:14px 15px;display:flex;flex-direction:column;gap:7px}
 .deal-card.bought{opacity:.58;background:#f8fafc}
+.deal-head{display:flex;gap:11px;align-items:flex-start}
+.deal-thumb-wrap{flex:0 0 82px;width:82px;height:82px;border-radius:11px;overflow:hidden;background:#f1f5f9;border:1px solid #e6ebf2;display:flex;align-items:center;justify-content:center}
+.deal-thumb{width:100%;height:100%;object-fit:cover;display:block}
+.deal-head-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .deal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .deal-save{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:#ffeef3;color:#b82557;white-space:nowrap}
 .deal-save.mid{background:#eef4ff;color:#2b5399}
-.deal-title{margin:0;font-size:15px;font-weight:750;line-height:1.35}
-.deal-store{font-size:12px;color:var(--green);font-weight:700}
-.deal-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f6f8fc;border-radius:10px;padding:8px 10px;font-size:12.5px}
-.deal-prices span{display:block;font-size:11px;color:var(--muted)}
-.deal-prices strong{font-size:13.5px;color:var(--navy)}
+.deal-title{margin:0;font-size:14.5px;font-weight:750;line-height:1.35}
+.deal-store{font-size:11.5px;color:var(--green);font-weight:700;line-height:1.3}
+.deal-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f6f8fc;border-radius:10px;padding:8px 9px;font-size:12px}
+.deal-prices span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.deal-prices strong{font-size:12.5px;color:var(--navy);line-height:1.3;display:block}
+.deal-prices .kr-win{color:#c2410c}
+.deal-prices .kr-tie{color:#2b5399}
+.deal-prices .jp-win{color:#15803d}
 .deal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px;font-size:12.5px}
 .deal-check{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--muted);font-weight:600}
 .deal-check input{width:16px;height:16px;accent-color:var(--navy)}
@@ -913,23 +920,32 @@ function renderShopDeals() {
 
   const bought = JSON.parse(store.getItem('pi_bought_v1') || '{}');
   const list = deals.filter(x => (tierFilter === 'all' || x.tier === tierFilter) && (shopFilter === 'all' || x.storeKey === shopFilter));
+  const krMap = {"mb_sc": ["约 ¥1,256", "jp-win", "东京省 ¥420+"], "mb_rt": ["约 ¥1,450–1,550", "jp-win", "东京省 ¥450+"], "pata_k_rx": ["约 ¥882–987", "jp-win", "东京省 ¥90–195"], "arc_bsl": ["约 ¥3,610", "jp-win", "东京省 ¥1,150+"], "mb_sd": ["约 ¥850–950", "jp-win", "东京省 ¥300+"], "mb_bag": ["约 ¥650–850", "jp-win", "东京省 ¥230+"], "mb_mw": ["约 ¥450–600", "jp-win", "东京省 35%"], "mb_p1000": ["约 ¥1,550+", "jp-win", "东京省 ¥470+"], "mb_pass": ["韩国极少有货", "jp-win", "东京必买"], "mb_ca": ["约 ¥550–620", "jp-win", "东京省 ¥180+"], "mb_od": ["无短腿版 ¥500+", "jp-win", "东京完胜"], "mb_wk": ["约 ¥210", "jp-win", "东京省 35%"], "ot_sd": ["约 ¥882–966", "jp-win", "东京省 ¥170–255"], "keen_jp": ["约 ¥710–794", "jp-win", "东京省 ¥230+"], "hoka_tr": ["约 ¥882–920", "jp-win", "东京省 ¥120+"], "sp_boa": ["约 ¥965–1,595", "kr-tie", "基础款打平"], "arc_h15": ["约 ¥798 / ¥1,260", "jp-win", "东京省 ¥450 / ¥210"], "danton_j": ["买手店 ¥1,800+", "jp-win", "东京省 ¥500+"], "lumine_w": ["溢价30%+/少店", "jp-win", "东京完胜"], "ot_dl": ["约 ¥1,020–1,100", "jp-win", "东京省 ¥185+"], "gu_muji": ["GU撤出/贵20%", "jp-win", "东京完胜"], "desc_jk": ["约 ¥1,800–3,200", "jp-win", "东京本土胜"], "rl_boys": ["约 ¥462–630", "kr-win", "首尔省 ¥200+"], "im_bb": ["约 ¥2,390–3,260", "jp-win", "东京省 ¥720+"], "cos_takami": ["贵 30%–50%", "jp-win", "东京完胜"], "arc_gm": ["约 ¥1,975 / ¥1,150", "jp-win", "东京省 ¥150+"], "porter_tk": ["约 ¥1,700–2,400", "jp-win", "东京省 ¥530+"], "ot_m66": ["约 ¥750 / ¥1,680", "jp-win", "东京省 ¥165+"], "greg_fd": ["约 ¥752", "jp-win", "东京省 ¥110–160"], "arc_beta": ["约 ¥3,610", "jp-win", "东京省 ¥1,150+"], "agete_j": ["约 ¥1,900–3,200", "jp-win", "东京省 ¥400+"], "vw_orb": ["约 ¥1,700–2,600", "jp-win", "东京日线胜"], "im_pp": ["约 ¥2,100–2,900", "jp-win", "东京省 ¥720+"], "hoka_c": ["约 ¥798", "jp-win", "东京省 ¥85"], "asics_k14": ["约 ¥794", "jp-win", "东京省 ¥80"], "sp_card": ["约 ¥1,050–1,350", "jp-win", "东京略省"], "on_ct": ["约 ¥920", "kr-tie", "两地基本打平"], "arc_atom": ["约 ¥2,015 / ¥3,150", "jp-win", "东京省 ¥230+"], "cdg_play": ["约 ¥1,740 / ¥520", "jp-win", "东京省 ¥490+"], "gp_home": ["溢价30%+/少店", "jp-win", "东京完胜"], "hoka_b": ["约 ¥962", "jp-win", "东京省 ¥90"], "tnf_bag": ["韩国无紫标", "jp-win", "日本限定"], "pata_np": ["约 ¥1,350–1,480", "jp-win", "东京省 ¥120+"], "porter_shea": ["约 ¥2,125–2,760", "jp-win", "东京省 ¥660+"], "tnf_ns": ["韩国无日线", "jp-win", "日本限定"], "ss_dp": ["买手店 ¥1,150+", "jp-win", "东京省 ¥300+"], "arc_m16": ["约 ¥924", "jp-win", "东京省 ¥125+"], "tb_bags": ["线下贵/线上约¥1,400+", "kr-tie", "线上免税打平"], "tnf_sd": ["韩国无紫标", "jp-win", "日本限定"], "sal_gtx": ["约 ¥1,239", "kr-tie", "两地基本打平"], "uq_ht": ["贵 15%–25%", "jp-win", "东京更省"]};
   document.getElementById('deal-grid').innerHTML = list.map(x => {
     const imgUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(x.q)}`;
+    const thumbUrl = `https://tse2.mm.bing.net/th?q=${encodeURIComponent(x.q)}&w=320&h=320&c=7&rs=1&p=0`;
+    const [krPrice, krCls, krNote] = krMap[x.id] || ['高于东京', 'jp-win', '东京更省'];
     return `<article class="deal-card ${bought[x.id] ? 'bought' : ''}">
-      <div class="deal-top">
-        <div>
-          <div class="deal-store"><span class="tier-pill tier-${x.tier}">${x.tier}级</span>${safe(x.store)}</div>
+      <div class="deal-head">
+        <a class="deal-thumb-wrap" href="${imgUrl}" target="_blank" rel="noopener" title="点击查看更多实拍图">
+          <img class="deal-thumb" src="${thumbUrl}" alt="${safe(x.brand + ' ' + x.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'">
+        </a>
+        <div class="deal-head-main">
+          <div class="deal-top">
+            <div class="deal-store"><span class="tier-pill tier-${x.tier}">${x.tier}级</span>${safe(x.store)}</div>
+            <span class="deal-save ${x.tier === 'B' ? 'mid' : ''}">${safe(x.save)}</span>
+          </div>
           <h4 class="deal-title">${safe(x.brand)} · ${safe(x.name)}</h4>
         </div>
-        <span class="deal-save ${x.tier === 'B' ? 'mid' : ''}">${safe(x.save)}</span>
       </div>
       <div class="deal-prices">
-        <div><span>中国官价/主流</span><strong>${safe(x.cn)}</strong></div>
-        <div><span>日本含税 → 折后到手</span><strong>${safe(x.jp)}</strong></div>
+        <div><span>国内官价</span><strong>${safe(x.cn)}</strong></div>
+        <div><span>东京叠满到手</span><strong>${safe(x.jp)}</strong></div>
+        <div><span>首尔叠满（含退税返现）</span><strong class="${krCls}">${safe(krPrice)} · ${safe(krNote)}</strong></div>
       </div>
       <div class="deal-foot">
         <label class="deal-check"><input type="checkbox" data-bid="${x.id}" ${bought[x.id] ? 'checked' : ''}>已看 / 已入手</label>
-        <a href="${imgUrl}" target="_blank" rel="noopener">看实拍图 ↗</a>
+        <a href="${imgUrl}" target="_blank" rel="noopener">查看更多实拍图 ↗</a>
       </div>
     </article>`;
   }).join('');
