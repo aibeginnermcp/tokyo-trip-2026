@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#1e3157">
+  <title>Joey 东京 6 天 5 晚 · 圆周旅迹同款地图行程</title>
+  <style>
+:root{
+  --navy:#223661;--navy-dark:#182747;--pink:#d95b88;--pink-soft:#fff0f5;
+  --bg:#f5f7fb;--card:#ffffff;--border:#e3e8f2;--text:#222d42;--muted:#687488;
+  --green:#1f7a5a;--green-bg:#e7f6f0;--amber:#a85d12;--amber-bg:#fff4e2;--red:#b9382c;--red-bg:#ffecea;
+  --blue-bg:#edf3ff;--blue-border:#c9daf8;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+button,a{font:inherit}
+button{cursor:pointer}
+a{color:#2f59a8;text-decoration:none}
+a:hover{text-decoration:underline}
+
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{height:58px;flex:none;background:#fff;border-bottom:1px solid var(--border);padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-dot{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#223661,#4361a3);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.brand-text{min-width:0}
+.brand-text strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-tabs{display:flex;gap:6px;background:#f0f3f9;padding:4px;border-radius:12px}
+.nav-tab{border:0;background:transparent;color:#55637a;padding:6px 14px;border-radius:9px;font-weight:700;font-size:13.5px}
+.nav-tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(24,39,71,.08)}
+.top-right{display:flex;align-items:center;gap:8px}
+.pill-btn{border:1px solid var(--border);background:#fff;color:var(--navy);padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.pill-btn:hover{background:#f4f7fc}
+.budget-pill{background:var(--pink-soft);color:#9c385f;border:0;padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+
+.main-area{flex:1;min-height:0;position:relative}
+.view{display:none;height:100%}
+.view.active{display:flex}
+
+.split-view{width:100%;height:100%;display:flex}
+.sidebar{width:480px;max-width:47vw;flex:none;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;overflow:hidden}
+.day-bar{display:flex;gap:5px;padding:10px 12px 9px;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;flex:none;scrollbar-width:thin}
+.day-btn{flex:1;border:1px solid var(--border);background:#fff;border-radius:11px;padding:6px 5px;text-align:center;min-width:66px;color:var(--muted)}
+.day-btn strong{display:block;font-size:13px;color:var(--text);white-space:nowrap}
+.day-btn span{display:block;font-size:11px;white-space:nowrap}
+.day-btn.active{border-color:var(--navy);background:#eaf0fb}
+.day-btn.active strong{color:var(--navy)}
+
+.sidebar-scroll{flex:1;overflow-y:auto;padding:14px 14px 30px}
+.day-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.day-header h2{margin:0;font-size:19px;line-height:1.3}
+.day-header p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.day-tag{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--amber-bg);color:var(--amber);white-space:nowrap}
+
+.opt-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 11px}
+.opt-btn{border:1px solid #d7dfec;background:#fff;color:#4a5870;border-radius:10px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.opt-btn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.flow-box{background:#eaf0fb;border:1px solid #d4e0f5;border-radius:13px;padding:10px 12px;font-size:12.5px;color:#274072;margin-bottom:10px;line-height:1.55}
+.flow-box b{display:block;font-size:11.5px;letter-spacing:.04em;margin-bottom:2px;color:var(--navy)}
+.note-box{background:#fff8eb;border:1px solid #f4e1bc;border-radius:13px;padding:10px 12px;font-size:12.5px;color:#735627;margin-bottom:12px;line-height:1.55}
+.note-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.note-link{display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid #e6cfa0;color:#8a5210;font-size:11.5px;font-weight:700;text-decoration:none}
+.note-link:hover{background:#fff1d6;text-decoration:none}
+
+.poi-list{display:flex;flex-direction:column;gap:10px}
+.poi-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:13px 14px;cursor:pointer;transition:border-color .15s,box-shadow .15s;position:relative}
+.poi-card:hover{border-color:#b8c7e2}
+.poi-card.active{border-color:var(--navy);box-shadow:0 6px 20px rgba(34,54,97,.12)}
+.poi-card.is-transit{background:var(--blue-bg);border-color:var(--blue-border)}
+.poi-card.optional{border-style:dashed;background:#fcfdff}
+.poi-top{display:flex;align-items:flex-start;gap:10px}
+.pin-num{width:26px;height:26px;border-radius:50%;color:#fff;font-size:12.5px;font-weight:800;display:grid;place-items:center;flex:none;margin-top:2px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.pin-transit{background:#2d5aa8}
+.pin-food{background:#d97f26}
+.pin-shop{background:#1f8562}
+.pin-photo{background:#d44b7a}
+.pin-stay{background:#5d4fa8}
+.pin-flex{background:#6f7d94}
+.poi-main{flex:1;min-width:0}
+.poi-time-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.poi-time{font-size:12.5px;font-weight:800;color:#a04365}
+.badges{display:flex;gap:4px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px}
+.b-must{background:var(--pink-soft);color:#9f385f}
+.b-flex{background:#eef1f6;color:#5a667a}
+.b-taxfree{background:var(--green-bg);color:var(--green)}
+.b-coupon{background:#e6f4ea;color:#146c43}
+.b-food{background:var(--amber-bg);color:var(--amber)}
+.b-photo{background:#eef0ff;color:#3d4fa0}
+.b-transit{background:#dbe8ff;color:#1d428a}
+.b-warn{background:var(--red-bg);color:var(--red)}
+.poi-title{margin:3px 0 2px;font-size:15.5px;font-weight:750;line-height:1.35}
+.poi-meta{margin:0;font-size:12px;color:var(--muted)}
+.poi-body{margin:8px 0 0;font-size:13.5px;color:#3d495e}
+.poi-tips{margin-top:8px;background:rgba(255,255,255,.78);border:1px solid #e2e9f5;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#394861}
+.poi-tips ul{margin:0;padding-left:16px}
+.poi-tips li{margin:3px 0}
+.poi-tips strong{color:#1d3566}
+.poi-foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(34,54,97,.08)}
+.poi-cost{font-size:12px;font-weight:700;color:var(--navy);background:#fff;border:1px solid #d7e2f5;padding:3px 8px;border-radius:99px}
+.poi-dur{font-size:12px;color:var(--muted)}
+.poi-actions{margin-left:auto;display:flex;gap:10px;font-size:12px;font-weight:700}
+.day-foot{margin-top:14px;background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+.map-stage{flex:1;position:relative;background:#e9eff8;min-width:0;height:100%}
+#leaflet-map{width:100%;height:100%;z-index:1}
+#fallback-map{position:absolute;inset:0;display:none;background:linear-gradient(180deg,#eef4fc,#e4edf9);z-index:2}
+#fallback-map svg{width:100%;height:100%;display:block}
+.map-controls{position:absolute;top:14px;right:14px;z-index:15;display:flex;gap:8px;align-items:center}
+.map-chip{background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--navy);box-shadow:0 4px 14px rgba(24,39,71,.1)}
+.map-status{position:absolute;left:14px;bottom:14px;z-index:15;background:rgba(24,39,71,.84);color:#fff;padding:5px 11px;border-radius:99px;font-size:12px}
+
+.custom-pin{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.28);transition:transform .15s}
+.custom-pin.is-active{transform:scale(1.28);box-shadow:0 4px 16px rgba(34,54,97,.45)}
+.leaflet-popup-content-wrapper{border-radius:14px!important;padding:2px!important}
+.leaflet-popup-content{margin:10px 12px!important;font-family:inherit;line-height:1.45}
+.pop-title{font-weight:800;font-size:14px;color:var(--navy);margin:0 0 3px}
+.pop-time{font-size:11.5px;font-weight:700;color:#a04365;margin-bottom:3px}
+.pop-meta{font-size:12px;color:var(--muted);margin:0 0 6px}
+.pop-link{display:inline-block;font-size:12px;font-weight:700;color:#2f59a8}
+
+.page-view{width:100%;height:100%;overflow-y:auto;padding:24px 20px 48px}
+.page-inner{max-width:960px;margin:auto}
+.page-inner h2{margin:0 0 6px;font-size:24px}
+.page-sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+.check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.check-item{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;cursor:pointer}
+.check-item input{width:18px;height:18px;accent-color:var(--navy);margin-top:2px;flex:none}
+.check-item strong{display:block;font-size:14.5px}
+.check-item small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.check-item.done{opacity:.58}
+.check-item.done strong{text-decoration:line-through}
+.rules-card{background:#fff8eb;border:1px solid #f2dfb8;border-radius:16px;padding:16px 18px;margin-top:16px}
+.rules-card h3{margin:0 0 8px;font-size:16px}
+.rules-card p{margin:6px 0;font-size:13.5px}
+.coupon-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px;margin-top:16px}
+.coupon-card h3{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.coupon-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.coupon-item{background:#f7f9fd;border:1px solid #e1e8f5;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.55}
+.coupon-item strong{display:block;color:var(--navy);margin-bottom:3px;font-size:14px}
+.coupon-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--green-bg);color:var(--green);margin-bottom:4px}
+.pay-tip{background:#eef4ff;border:1px solid #cfe0fb;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.6;color:#243a69}
+.pay-tip p{margin:4px 0}
+.shop-filters{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.sf-btn{border:1px solid var(--border);background:#fff;color:#4a5870;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700}
+.sf-btn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.tier-pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-right:5px;vertical-align:1px}
+.tier-S{background:#d92d5c;color:#fff}
+.tier-A{background:#2d5aa8;color:#fff}
+.tier-B{background:#66758f;color:#fff}
+.deal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.deal-card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:14px 15px;display:flex;flex-direction:column;gap:7px}
+.deal-card.bought{opacity:.58;background:#f8fafc}
+.deal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.deal-save{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:#ffeef3;color:#b82557;white-space:nowrap}
+.deal-save.mid{background:#eef4ff;color:#2b5399}
+.deal-title{margin:0;font-size:15px;font-weight:750;line-height:1.35}
+.deal-store{font-size:12px;color:var(--green);font-weight:700}
+.deal-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f6f8fc;border-radius:10px;padding:8px 10px;font-size:12.5px}
+.deal-prices span{display:block;font-size:11px;color:var(--muted)}
+.deal-prices strong{font-size:13.5px;color:var(--navy)}
+.deal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px;font-size:12.5px}
+.deal-check{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--muted);font-weight:600}
+.deal-check input{width:16px;height:16px;accent-color:var(--navy)}
+@media(max-width:860px){.coupon-grid,.deal-grid{grid-template-columns:1fr}}
+.budget-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.b-row{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px}
+.b-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.b-row strong{white-space:nowrap;color:var(--navy)}
+.b-total{margin:14px 0;background:var(--navy);color:#fff;border-radius:16px;padding:18px 22px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.b-total strong{font-size:24px}
+.b-total small{width:100%;opacity:.82;font-size:13px}
+.b-switch{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px}
+.b-switch h3{margin:0 0 8px;font-size:16px}
+.b-switch div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #eef1f6;font-size:13.5px;gap:12px}
+.b-switch strong{color:#2f59a8;white-space:nowrap}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(24,39,71,.92);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+@media(max-width:860px){
+  .topbar{padding:0 10px;height:54px}
+  .brand-text span,.budget-pill{display:none}
+  .split-view{flex-direction:column-reverse}
+  .map-stage{height:37vh;flex:none;border-bottom:1px solid var(--border)}
+  .sidebar{width:100%;max-width:100%;flex:1;border-right:0}
+  .check-grid,.budget-grid{grid-template-columns:1fr}
+}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">旅</div>
+      <div class="brand-text">
+        <strong>Joey 东京 6 天 5 晚 · 保姆级地图行程</strong>
+        <span>2026.12.05–12.10 · 杭州出发出发 · 交通独立成卡</span>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="视图切换">
+      <button class="nav-tab active" data-tab="map">地图行程</button>
+      <button class="nav-tab" data-tab="shop">必买比价</button>
+      <button class="nav-tab" data-tab="prep">出发前＆速查</button>
+      <button class="nav-tab" data-tab="budget">个人预算</button>
+    </nav>
+    <div class="top-right">
+      <span class="budget-pill">非购物约 ¥6,001</span>
+      <button class="pill-btn" id="copy-day-btn">复制当日</button>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <section id="view-map" class="view active">
+      <div class="split-view">
+        <aside class="sidebar">
+          <div class="day-bar" id="day-bar"></div>
+          <div class="sidebar-scroll" id="sidebar-scroll"></div>
+        </aside>
+        <div class="map-stage">
+          <div id="leaflet-map"></div>
+          <div id="fallback-map"></div>
+          <div class="map-controls">
+            <button class="map-chip" id="fit-bounds-btn">适配当天全景</button>
+          </div>
+          <div class="map-status" id="map-status">正在加载街道底图…</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-shop" class="view">
+      <div class="page-view">
+        <div class="page-inner">
+          <h2>必买款式中日比价清单（160cm / 50kg 女生 S/A/B 全量分级版）</h2>
+          <p class="page-sub">涵盖户外、轻奢包袋饰品、日系女装、美妆护肤及 Mantis 26 平替背包；汇率按 100 日元 ≈ 4.17 人民币（含免税 + 门店券）。</p>
+          <div class="shop-filters" id="tier-filters"></div>
+          <div class="shop-filters" id="shop-filters"></div>
+          <div class="deal-grid" id="deal-grid"></div>
+          <div class="rules-card">
+            <h3>⚠️ C 级避坑提醒（价差小，不必硬背占箱子）</h3>
+            <p><strong>1. 始祖鸟 Mantis 26 背包：</strong>街边店免税约 ¥1,042 vs 国内大促 ¥1,100（仅在<strong>东武百货 1F 叠 93/95 折后约 ¥970</strong>才划算）；160cm 女生更推荐看上方的 <strong>mont-bell 20L / Gregory Fine Day 16L / 北面紫标 / Porter</strong>。</p>
+            <p><strong>2. Salomon XT-6 常规色：</strong>国内大促 ¥950–1,150 和日本差不多，只买日本限定色或 XT-6 GTX。</p>
+            <p><strong>3. IPSA 流金水 / 拉夫劳伦成人基础款 / Patagonia 街边直营店（不退税） / 100V 日本电器：</strong>要么国内大促/奥莱更便宜，要么要配变压器，别踩坑。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-prep" class="view">
+      <div class="page-view">
+        <div class="page-inner">
+          <h2>出发前必做清单 &amp; 日本交通防踩坑速查</h2>
+          <p class="page-sub">勾选状态自动保存在当前浏览器；蓝色卡片为独立交通步骤。</p>
+          <div class="check-grid" id="check-grid"></div>
+          <div class="rules-card">
+            <h3>日本交通新手 5 条铁律（看一眼就不会坐错）</h3>
+            <p><strong>1. 买票神器：</strong>出发前在 iPhone「钱包」直接开通 <strong>电子 Suica 西瓜卡</strong>（充 5,000 日元），东京地铁、山手线、普通 JR、河口湖红线巴士全靠手机直接刷闸机，完全不用现场买单程票。</p>
+            <p><strong>2. N’EX 机场快线车厢：</strong>必须现场买票＋划座（成田 T2 地下一层窗口凭护照买外国人往返票 ¥5,200）。<strong>去品川务必坐开往「大船/横滨」方向的车厢（通常 1–6 号车厢）</strong>，坐错新宿方向不会停品川！</p>
+            <p><strong>3. JR 东海道线绿色车厢：</strong>去热海坐 <strong>4/5 号双层绿色车厢（Green Car）</strong>，先在站台机器刷手机 Suica 买绿券（¥1,000），上车坐下后把手机贴一下<strong>头顶上方感应区，红灯变绿灯</strong>才算生效。</p>
+            <p><strong>4. 富士急行线别坐错特急：</strong>下吉田→河口湖坐<strong>普通车（各駅停車）</strong>直接刷 Suica；<strong>不要上写着「富士回游 / 富士山ビュー特急」的特急车</strong>（需另买特急券）。</p>
+            <p><strong>5. 山手线方向：</strong>品川往原宿/涩谷/新宿坐<strong>外环（1 号站台，大崎·涩谷·新宿方向）</strong>；涩谷/新宿/池袋回品川坐<strong>内环（大崎·品川方向）</strong>。</p>
+          </div>
+          <div class="coupon-card">
+            <h3>购物优惠券 &amp; 支付返现速查表（三重叠加：免税 × 商户券 × 支付返现）</h3>
+            <div class="coupon-grid">
+              <div class="coupon-item">
+                <span class="coupon-tag">10% 免税 ＋ 5%–7% OFF</span>
+                <strong>东武百货池袋本店（1F始祖鸟 / 5F mont-bell / 9-10F优衣库）</strong>
+                大众点评搜「东武百货池袋」领 93/95 折券（或支付宝/微信境外游领码）。<strong>先带护照去 2F 1 号区「旅行咨询处」换实体券再逛！</strong>限现金/银联/支付宝/微信结账。
+              </div>
+              <div class="coupon-item">
+                <span class="coupon-tag">10% 免税 ＋ 5% OFF</span>
+                <strong>Alpen TOKYO 新宿（8 层户外旗舰店）</strong>
+                含税满 ¥5,500 可用。出发前在 <strong>Klook / KKday / 携程 / 支付宝出境惠</strong> 搜「Alpen 5% 优惠券」截图保存，结账直接给店员扫条码＋护照。
+              </div>
+              <div class="coupon-item">
+                <span class="coupon-tag">10% 免税 ＋ 满1万减5% / 满3万减7%</span>
+                <strong>MEGA 唐吉诃德 涩谷本店（24h 药妆伴手礼）</strong>
+                <strong>⚠️ 截图无效，必须联网打开！</strong>在微信「微信支付境外游」/ 支付宝出境惠 / 大众点评搜「唐吉诃德优惠券」收藏链接，结账让店员点“使用”扫码。
+              </div>
+              <div class="coupon-item">
+                <span class="coupon-tag">10% 免税 ＋ 最高 7% OFF</span>
+                <strong>松本清（银座 / 涩谷 / 新宿药妆）</strong>
+                满 1 万减 3% / 满 3 万减 5% / 满 5 万减 7%。在支付宝出境惠 / 微信境外游 / 大众点评搜「松本清 7% 优惠券」存图，结账前出示条码。
+              </div>
+            </div>
+            <div class="pay-tip">
+              <p><strong>💳 支付返现＆汇率券（出发前 1–3 天务必先报名/领券）：</strong></p>
+              <p>1. <strong>支付宝</strong>：顶部搜「出境 / 日本」进<strong>支付宝出境惠</strong>，领超优汇率券＋笔笔减/满减券；见 Alipay / Alipay+ / PayPay 码直扫，无货转费。</p>
+              <p>2. <strong>微信支付</strong>：搜小程序<strong>微信支付境外游</strong>，领 7 天超优汇率券＋东京商圈满减礼包；结账前和支付宝比一下谁减得多。</p>
+              <p>3. <strong>信用卡返现</strong>：银联在<strong>云闪付（境外返现/优计划）</strong>及各发卡行 App 报名；Visa 在对应银行 App 搜「境外返现」报名；万事达除银行 App 外可去 <a href="https://www.priceless.com/travelrewards" target="_blank" rel="noopener">Priceless Travel Rewards ↗</a> 绑卡激活。</p>
+              <p>4. <strong>⚠️ 刷卡防坑铁律</strong>：外币卡刷 POS 机问选 <strong>JPY（日元）还是 CNY（人民币）</strong> 时，<strong>100% 必须选 JPY</strong>，选人民币走 DCC 汇率会白亏 3%–5%！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-budget" class="view">
+      <div class="page-view">
+        <div class="page-inner">
+          <h2>Joey 个人预算明细</h2>
+          <p class="page-sub">不含购物款与同行者机票；日元按 100 ≈ 人民币 4.17 估算。</p>
+          <div class="budget-grid" id="budget-grid"></div>
+          <div class="b-total">
+            <span>非购物预计合计</span>
+            <strong>人民币约 6,001 元</strong>
+            <small>已含 12/5 上海新川路轻居酒店 Joey 个人房费 290 元；另建议预留 200–300 元机动（如去热海加购绿色车厢单程约多 ¥42）。</small>
+          </div>
+          <div class="b-switch">
+            <h3>换路线 / 升级会怎样</h3>
+            <div><span>12/6 东海道线加购绿色车厢（车上吃便当推荐）</span><strong>单程约多 ¥42（¥1,000 日元）</strong></div>
+            <div><span>12/6 放弃热海（改为品川燕子汉堡排晚餐）</span><strong>约省 ¥174</strong></div>
+            <div><span>12/7 富士山改镰仓</span><strong>约省 ¥143</strong></div>
+            <div><span>12/7 富士山改雨天东武＋银座室内线</span><strong>约省 ¥240–255</strong></div>
+            <div><span>12/9 深圳免费中转酒店未确认</span><strong>可能多 ¥125–275</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const gmap = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const safe = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badgeDef = {
+  must:['必去','b-must'],flex:['弹性','b-flex'],taxfree:['可免税','b-taxfree'],
+  coupon:['折上折','b-coupon'],food:['餐饮','b-food'],photo:['机位','b-photo'],
+  transit:['独立交通','b-transit'],warn:['注意车厢','b-warn']
+};
+const pinColor = {transit:'#2d5aa8',food:'#d97f26',shop:'#1f8562',photo:'#d44b7a',stay:'#5d4fa8',flex:'#6f7d94'};
+
+const days = [
+  {
+    id:'d1',label:'D1 12/5',week:'周六·出发',title:'杭州出发 → 上海川沙',sub:'打车直达东站 · 20:00 前入住新川路轻居酒店',tag:'高铁建议 15:00–16:00',
+    cost:'上海酒店 ¥290（个人）＋交通餐食约 ¥160',
+    flow:'杭州出发地打车(14:30) → 杭州东站高铁 → 上海虹桥站 → 地铁2号线(往浦东机场) → 川沙站1号口 → 百联川沙晚餐 → 新川路轻居酒店',
+    note:'从杭州市区出发地出发。已订上海新川路轻居酒店（14:00–20:00入住），Joey 个人房费 ¥290。',
+    items:[
+      {time:'14:30–14:50',title:'【交通】杭州出发地 → 杭州东站',meta:'杭州市区出发 · 强烈建议直接打车',cat:'transit',badges:['transit','must'],lat:30.3125,lng:120.1818,body:'距离杭州东站仅 3–5 公里，带大行李箱直接打车直达杭州东站送站平台，比倒地铁 1 号线打铁关站省事得多。',tips:['<strong>打车耗时：</strong>非高峰约 15–20 分钟，车费约 ¥15–22（两人平摊 ¥8–11）。'],cost:'打车约 ¥15–22',dur:'约 15–20 分钟',map:'杭州出发'},
+      {time:'15:00–16:30',title:'【交通】杭州东站 → 上海虹桥站（高铁）',meta:'12306 提前购票 · 目标 17:00 前抵沪',cat:'transit',badges:['transit','must'],lat:31.1941,lng:121.3204,body:'优先买 15:00–16:00 发车的 G 字头直达车，避开上海晚高峰并留足 1 小时缓冲应对 20:00 入住死线。',tips:['<strong>出站换乘：</strong>抵虹桥站后沿「地铁 2 号线」蓝色标识直接下至地下层，无需出站。'],cost:'¥80–120',dur:'约 45–60 分钟',map:'上海虹桥站'},
+      {time:'17:00–18:30',title:'【交通】上海地铁 2 号线：虹桥火车站 → 川沙站',meta:'支付宝/微信刷码进站 · 坐约 24 站 · 川沙站 1 号口出',cat:'transit',badges:['transit'],lat:31.1893,lng:121.6982,body:'认准开往<strong>「浦东国际机场」</strong>方向的 2 号线列车，车程约 75–85 分钟。',tips:['<strong>区间车避坑：</strong>若上车发现终点只到「广兰路 / 龙阳路」，到终点下车在对面站台同台换乘往浦东机场方向即可；川沙站 1 号口找无障碍电梯出地面。'],cost:'¥7–10',dur:'约 80 分钟',map:'川沙地铁站'},
+      {time:'18:30–19:20',title:'【晚餐】百联川沙购物中心 3F/4F（＋买次日早饭）',meta:'川沙站 1 号口步行 2 分钟 · 酒店顺路不绕路',cat:'food',badges:['food','must'],lat:31.1897,lng:121.6989,body:'<strong>默认推荐：</strong>百联川沙 3F/4F 餐饮层（粤菜/杭帮菜/面食/快餐齐全）。<br><strong>备选：</strong>绿地东海岸广场（也在地铁站去酒店顺路）。',tips:['<strong>顺手买早饭：</strong>饭后在酒店旁便利店买好饭团、面包、咖啡，供 12/6 清晨 05:15 出门垫肚。'],cost:'约 ¥50–70',dur:'约 50 分钟',map:'百联川沙购物中心'},
+      {time:'19:40（20:00前）',title:'【住宿】上海国际旅游度假区新川路轻居酒店',meta:'浦东新区新川路 399 弄 37 号（川沙站步行 11 分钟）',cat:'stay',badges:['must'],lat:31.1865,lng:121.7068,body:'办理入住并当场问前台：12/6 是否有 06:00 前送达浦东 T2 的免费班车，未确认则直接预约次日 05:15 网约车。',tips:['<strong>睡前检查：</strong>iPhone 钱包开通电子 Suica 西瓜卡并充 ¥5,000 日元；护照、签证、VJW 二维码截图、充电宝、热海保暖配件放随身包。'],cost:'个人房费 ¥290',dur:'入住休息',map:'上海国际旅游度假区新川路轻居酒店'}
+    ]
+  },
+  {
+    id:'d2',label:'D2 12/6',week:'周日·热海',title:'飞抵东京 · 热海海上花火',sub:'每段日本交通独立标注买票与车厢',tag:'16:45 热海决策线',
+    cost:'N’EX 两程 ¥5,200；热海往返 ¥4,180（绿色车厢＋¥1,000/程）',
+    flow:'酒店打车 → 浦东T2(IJ006) → 成田T3→T2换N’EX(1-6号车厢) → 品川王子 → [≤16:45] ecute买便当 → 东海道线(4/5号绿色车厢) → 热海花火 → 返品川',
+    note:'热海花火 20:20–20:40 燃放。决策死线：16:45 前未能从品川王子办完入住出门则放弃热海，直接执行品川燕子汉堡排晚餐（Plan B）。',
+    items:[
+      {time:'05:15–06:00',title:'【交通】新川路酒店 → 上海浦东机场 T2',meta:'网约车（两人平摊） · 目标 05:55 前抵国际出发',cat:'transit',badges:['transit','must'],lat:31.1510,lng:121.8087,body:'05:15–05:20 出发，留足 3 小时办理国际值机与安检。只有前台明确确认能 06:00 前送达 T2 才坐酒店班车。',cost:'整车 ¥75–95（Joey 约 ¥43）',dur:'约 25–35 分钟',map:'上海浦东国际机场2号航站楼'},
+      {time:'08:55–13:00',title:'【交通】春秋日本 IJ006：浦东 T2 → 成田 T3',meta:'已购机票 · 当地时间（日本快 1 小时）',cat:'transit',badges:['transit','must'],lat:35.7797,lng:140.3863,body:'降落前开启中国移动日本流量包，准备好 Visit Japan Web 入境与海关二维码。入境取箱预留 75–95 分钟。',cost:'机票已含 ¥2,881',dur:'飞行 3h05m',map:'Narita International Airport Terminal 3'},
+      {time:'14:15–15:53',title:'【交通】成田 T3→T2 换票 ＋ N’EX 成田特快 → 品川站',meta:'参考班次 14:49–15:53（约64分钟，全席指定）',cat:'transit',badges:['transit','warn'],lat:35.7731,lng:140.3875,body:'<strong>① T3→T2：</strong>大箱坐免费航站楼接驳巴士（约 5 分钟一班）到 T2，下地下一层。<br><strong>② 买票：</strong>在 JR 东日本旅行服务中心（人工）或带护照扫描的绿色售票机，凭护照买 <strong>N’EX 外国人往返票（¥5,200 日元）</strong>，直接划好去程座位（错过 14:49 划下一班，约每 30 分钟一班）。',tips:['<strong>⚠️ 车厢避坑（极重要）：</strong>N’EX 在东京站会前后拆开！<strong>务必坐开往「大船 / 横滨」方向的车厢（通常是 1–6 号车厢，以车票和站台电子屏为准）</strong>，坐错新宿方向车厢不会停品川！'],cost:'往返票分摊 ¥2,600 日元',dur:'换票＋车程约 90 分钟',map:'Narita Airport Terminal 2·3 Station'},
+      {time:'16:00–16:40',title:'【住宿】品川王子大饭店 主塔（入住＆热海决策点）',meta:'品川站「高轮口（西口）」出站过斑马线即达（步行 3 分钟）',cat:'stay',badges:['must'],lat:35.6279,lng:139.7354,body:'办完 3 晚入住，大箱放房间换轻装，带暖宝宝、手套、一次性坐垫。',tips:['<strong>决策死线：</strong>16:45 前未能办完出门，直接放弃热海，去对面吃 Plan B 燕子汉堡排。'],cost:'个人房费已含 ¥1,330.91',dur:'约 35 分钟',map:'Shinagawa Prince Hotel'},
+      {time:'16:50–17:20',title:'【晚餐】ecute Shinagawa 买铁路便当（车上吃）',meta:'JR 品川站检票口内美食区 · 免去热海晚间打烊风险',cat:'food',badges:['food','must'],lat:35.6288,lng:139.7390,body:'<strong>默认推荐：</strong>刷手机 Suica 进 JR 品川站后，在检票口内 <code>ecute Shinagawa</code> 买日式牛肉便当/炸猪排三明治＋热茶，带上车在绿色车厢舒服吃完。',cost:'约 ¥1,200–1,600 日元',dur:'约 25 分钟',map:'ecute Shinagawa'},
+      {time:'17:26–18:59',title:'【交通】JR 东海道线普通车：品川站 → 热海站',meta:'品川站 11/12 番线（下行·往热海/小田原方向）',cat:'transit',badges:['transit','warn'],lat:35.1037,lng:139.0777,body:'<strong>买票：</strong>直接刷手机 Suica 进出站（¥2,090），不用买特急券。<br><strong>车厢强烈推荐：</strong>坐 <strong>4 号或 5 号双层「绿色车厢（Green Car）」</strong>——上车前在站台绿色机器刷 Suica 买绿券（+¥1,000），上车找空位后<strong>拿手机贴一下头顶上方感应区，红灯变绿灯</strong>即可安心吃便当休息 93 分钟。',tips:['<strong>兜底：</strong>错过 17:26 看站台屏坐下一班往热海方向普通车，19:30 前抵热海仍赶得上。出站后一路下坡走 15–20 分钟到海边。'],cost:'¥2,090（绿色车厢＋¥1,000）',dur:'车程 93 分钟＋步行 18 分钟',map:'Atami Station'},
+      {time:'19:30–20:40',title:'【景点】热海亲水公园 / Sun Beach 海上花火大会',meta:'20:20–20:40 燃放 · 公共免费区域',cat:'photo',badges:['photo','must'],lat:35.0983,lng:139.0762,body:'首选<strong>亲水公园第一/二工区海堤台阶</strong>（视野高不沾沙），次选沙滩前排；手机 0.5× 广角＋夜景模式。',cost:'观赏免费',dur:'占位＋花火约 70 分钟',map:'Atami Sun Beach'},
+      {time:'21:40–23:17',title:'【交通】JR 东海道线普通车：热海站 → 品川站',meta:'热海站上行站台（往东京/上野/宇都宫/高崎方向）',cat:'transit',badges:['transit'],lat:35.6285,lng:139.7388,body:'花火 20:40 散场全程上坡回站预留 <strong>25–35 分钟</strong>。直接刷手机 Suica 进站，同样可在站台买 4/5 号绿色车厢票补觉回品川。',cost:'¥2,090 日元',dur:'约 97 分钟',map:'Shinagawa Station'},
+      {time:'备选 Plan B',title:'【晚餐备选】不去热海：つばめグリル 燕子汉堡排 品川站前店',meta:'高轮口步行 2 分钟（酒店斜对面）· 营业至 22:00',cat:'flex',badges:['food','flex'],optional:true,lat:35.6290,lng:139.7371,body:'<strong>默认 Plan B：</strong>百年洋食名店，招牌铝箔纸包汉堡排＋冰镇整颗番茄沙拉（人均 ¥2,200）。<br><strong>备选：</strong>高轮口步行 3 分钟<strong>「品川面达七人众」</strong>拉面街（人均 ¥1,200，营业至 22:00）。',cost:'人均 ¥1,200–2,200 日元',dur:'约 60 分钟',map:'Tsubame Grill Shinagawa'}
+    ]
+  },
+  {
+    id:'d3',label:'D3 12/7',week:'周一·风景',title:'风景日三选一（晴富士 / 多云镰仓 / 雨天室内扫货）',sub:'晴富士轻松晚归 / 多云镰仓+池袋东武 / 雨天东武+银座全室内',tag:'12/6 晚看云量定案',
+    note:'12/6 晚 20:00–22:00 拍板：① 富士見予報 ≥7分且上午低中云 <30% + 巴士有座 → 锁 A 富士山；② 看不到山但东京/湘南不下雨 → 选 B 镰仓（或改东东京浅草+六本木圣诞灯海）；③ 东京下雨 → 直接走 C 东武百货+银座全室内扫货（还能解放 D5 上午睡懒觉！）。',
+    noteLinks:[
+      ['富士見予報(1–10分)','https://fuji-san.info/'],
+      ['Windy 查低中云','https://www.windy.com/35.501/138.769?clouds,35.450,138.769,10'],
+      ['tenki.jp 河口湖','https://tenki.jp/forecast/3/22/4920/19430/'],
+      ['高速巴士查余票','https://highway-buses.jp/course/kawaguchiko-onedaytrip.php'],
+      ['YouTube 实时镜头','https://www.youtube.com/results?search_query=Kawaguchiko+Mount+Fuji+Live']
+    ],
+    options:{
+      a:{
+        label:'A 晴天 · 富士山（晚间轻松版）',cost:'交通约 ¥6,660 日元；含餐约人民币 450',
+        flow:'山手线外环 → 新宿Busta 4F巴士 → 新仓山五重塔 → 日川时计店 → 富士急行普通车 → 不动茶屋午餐 → 红线大石公园 → 巴士回新宿 → 新宿利久牛舌晚餐 → 山手线回品川早睡（Alpen TOKYO 已挪到 D4 早上 10:00！）',
+        items:[
+          {time:'06:40–07:25',title:'【交通】JR 山手线外环：品川站 → 新宿站 → Busta 4F',meta:'品川站 1 号站台（大崎·涩谷·新宿方向）· 刷手机 Suica',cat:'transit',badges:['transit','must'],lat:35.6884,lng:139.7007,body:'车程约 20 分钟。抵新宿站后务必找<strong>「新南改札（New South Gate）」</strong>出站，出闸机正面扶梯直上 4 楼即高速巴士总站，07:25 前到达看电子屏确认 A–D 乘车区。',tips:['<strong>选车厢技巧：</strong>品川站上山手线外环，坐<strong>偏车头/中前部（约 1–4 号车厢）</strong>下车离新宿「新南改札」扶梯最近。'],cost:'¥250 日元',dur:'约 45 分钟',map:'Shinjuku Expressway Bus Terminal'},
+          {time:'07:45–09:15',title:'【交通】高速巴士：新宿 Busta 4F → 中央道下吉田',meta:'12/6 晚提前网上购票（需确认停靠 Chuo EXPWY Shimo Yoshida）',cat:'transit',badges:['transit','must'],lat:35.4959,lng:138.8037,body:'全席指定按票面座位号上车，上车给司机看手机电子票二维码即可。下车后沿指示步行 10 分钟到新仓山公园入口。',cost:'约 ¥2,150 日元',dur:'约 1.5–2 小时',map:'Chuo EXPWY Shimo Yoshida'},
+          {time:'09:15–11:10',title:'【景点】新仓山浅间公园（五重塔经典机位）',meta:'398 级台阶（结冰走左侧缓坡步道）→ 忠灵塔观景台',cat:'photo',badges:['photo','must'],lat:35.5013,lng:138.8014,body:'冬季上午顺光最通透，在观景台中后排用手机 2×/3× 长焦拍五重塔＋雪顶富士山同框。',cost:'免费',dur:'约 1.5–2 小时',map:'Arakurayama Sengen Park'},
+          {time:'11:10–11:40',title:'【景点】日川时计店（本町二丁目商店街）',meta:'新仓山下山顺路步行 12 分钟 → 拍完步行 6 分钟到下吉田站',cat:'photo',badges:['photo'],lat:35.4926,lng:138.8041,body:'顺路零折返拍经典昭和富士街景（严禁站机动车道中间）。',cost:'免费',dur:'约 25 分钟',map:'Hikawa Clock Shop Fujiyoshida'},
+          {time:'11:45–12:15',title:'【交通】富士急行线普通车：下吉田站 → 河口湖站',meta:'认准「河口湖行」普通车（各駅停車）· 刷手机 Suica',cat:'transit',badges:['transit','warn'],lat:35.4979,lng:138.8030,body:'车程约 18 分钟直接到终点河口湖站。',tips:['<strong>⚠️ 别坐错特急：</strong>只上普通车（各駅停車），<strong>不要误上写着「富士回游 / 富士山ビュー特急」的红色/蓝色特急车</strong>，否则车上会被补收特急券。'],cost:'¥310 日元',dur:'约 25 分钟',map:'Shimoyoshida Station'},
+          {time:'12:15–13:05',title:'【午餐】不动茶屋（ほうとう不动 河口湖站前店）',meta:'河口湖站正对面步行 1 分钟 · 11:00–19:00 · walk-in',cat:'food',badges:['food','must'],lat:35.4983,lng:138.7687,body:'<strong>默认推荐：</strong>招牌铁锅味噌蔬菜宽面（¥1,210/锅），冬天热乎暖胃。<br><strong>备选：</strong>站前步行 3 分钟<strong>「富士天妇罗 いだ天」</strong>（炸虾/蔬菜天妇罗盖饭，人均 ¥1,500）。',cost:'人均 ¥1,200–1,500 日元',dur:'约 50 分钟',map:'Hoto Fudo Kawaguchiko Station'},
+          {time:'13:15–15:45',title:'【交通＋景点】红线周游巴士 ↔ 大石公园（自然生活馆）',meta:'河口湖站 1 号站台乘红线至终点 · 刷 Suica 或买日票 ¥1,500',cat:'photo',badges:['photo','must'],lat:35.5227,lng:138.7455,body:'从巴士后门上车刷 Suica、前门下车再刷。湖畔步道无遮挡看雪顶，15:00 后光线柔美。',tips:['<strong>回程死线：</strong>务必最迟 <strong>15:15–15:30 排红线回河口湖站</strong>，防止满员错过 16:30 回新宿高速巴士。'],cost:'红线 ¥1,500 日元',dur:'约 2.5 小时',map:'Oishi Park'},
+          {time:'16:30–19:00',title:'【交通】高速巴士：河口湖站 → 新宿 Busta',meta:'12/6 晚提前网购回程票 · 按座位号乘车',cat:'transit',badges:['transit','must'],lat:35.6884,lng:139.7007,body:'周一傍晚中央道常有缓行，约 18:45–19:15 抵新宿 Busta，下车先舒舒服服吃晚饭，不赶路！',cost:'约 ¥2,200 日元',dur:'约 2–2.5 小时',map:'Shinjuku Expressway Bus Terminal'},
+          {time:'19:15–20:20',title:'【晚餐】利久牛舌 新宿 LUMINE EST 7F',meta:'新宿站东口直连 LUMINE EST 7F · 营业至 22:00',cat:'food',badges:['food','must'],lat:35.6904,lng:139.7007,body:'<strong>默认推荐：</strong>仙台厚切炭烤牛舌套餐（人均 ¥2,500，吃完直接下楼进新宿站坐车）。<br><strong>备选：</strong><strong>叙叙苑 新宿东口店</strong>（烧肉）或 <strong>一兰拉面 新宿中央东口店</strong>（24h，¥1,200）。',tips:['<strong>弹性说明：</strong>Alpen TOKYO 已正式挪到 <strong>D4 明早 10:00</strong>（原宿开门前的 1 小时空窗），今晚爬完山吃饱直接回酒店泡澡休息最舒服；如果精力特别旺盛，也可以饭后顺路逛一下 Alpen（开到 22:00）。'],cost:'人均 ¥1,200–2,500 日元',dur:'约 65 分钟',map:'Rikyu Lumine Est Shinjuku'},
+          {time:'20:30–20:50',title:'【交通】JR 山手线内环：新宿站 → 品川站',meta:'新宿站 14 号站台（涩谷·品川方向）· 刷手机 Suica',cat:'transit',badges:['transit'],lat:35.6285,lng:139.7388,body:'21:00 前就能回到品川王子主塔早睡回血，养足精神迎接明天 D4 全天扫货！',cost:'¥250 日元',dur:'约 20 分钟',map:'Shinagawa Station'}
+        ]
+      },
+      b:{
+        label:'B 多云 · 镰仓＋池袋东武百货',cost:'交通门票约 ¥4,000 日元；含餐约人民币 320',
+        flow:'横须贺线 → 镰仓 → 江之电(大佛+长谷寺+镰仓高校前) → 小町通午餐 → 湘南新宿线直达池袋 → 东武百货池袋(93折+免税买始祖鸟/mont-bell/优衣库) → 晚餐 → 山手线回品川',
+        items:[
+          {time:'09:00–09:50',title:'【交通】JR 横须贺线：品川站 → 镰仓站',meta:'品川站 13/14 番线（往逗子/久里滨方向）· 刷手机 Suica',cat:'transit',badges:['transit','must'],lat:35.3190,lng:139.5504,body:'直达镰仓无需换乘（约 50 分钟）；抵镰仓站后去江之电窗口/机器买「江之电一日券（のりおりくん ¥800）」。',cost:'¥1,000＋江之电日券 ¥800',dur:'约 50 分钟',map:'Kamakura Station'},
+          {time:'10:05–12:30',title:'【景点】高德院 镰仓大佛 ＋ 长谷寺',meta:'江之电「藤泽方向」至长谷站步行 7 分钟 → 再走 10 分钟至长谷寺',cat:'photo',badges:['must','photo'],lat:35.3167,lng:139.5357,body:'先看露天大佛（¥300），再逛长谷寺见晴台看海（¥400）。',cost:'门票合计 ¥700 日元',dur:'约 2.5 小时',map:'Kotoku-in Great Buddha'},
+          {time:'12:40–13:50',title:'【景点】江之电：镰仓高校前 / 七里滨海岸',meta:'长谷站乘江之电往藤泽方向 3 站即达',cat:'photo',badges:['photo','flex'],lat:35.3067,lng:139.5005,body:'灌篮高手平交道＋湘南海岸海景，拍完乘反方向（镰仓方向）回镰仓站。',cost:'含一日券内',dur:'约 70 分钟',map:'Kamakurakokomae Station'},
+          {time:'14:00–15:10',title:'【午餐】镰仓小町通：OXYMORON コマチ（人气咖喱）',meta:'镰仓站东口步行 5 分钟 · 11:00–18:00',cat:'food',badges:['food','must'],lat:35.3219,lng:139.5522,body:'<strong>默认推荐：</strong>小町通超高人气和风咖喱＋布丁（人均 ¥1,800）。<br><strong>备选：</strong>小町通<strong>吻仔鱼盖饭（しらす丼）</strong>专门店（人均 ¥1,500）。',cost:'人均 ¥1,500–1,800 日元',dur:'约 60 分钟',map:'Oxymoron Komachi Kamakura'},
+          {time:'15:25–16:35',title:'【交通】JR 湘南新宿线直达：镰仓站 → 池袋站',meta:'认准「湘南新宿ライン（往高崎/宇都宫/大宫方向）」· 刷 Suica',cat:'transit',badges:['transit','must'],lat:35.7295,lng:139.7109,body:'一车直达池袋无需换乘！下车从<strong>「池袋站西口」</strong>出站即直连东武百货。',cost:'约 ¥1,000 日元',dur:'约 65 分钟',map:'Ikebukuro Station'},
+          {time:'16:40–19:45',title:'【晚间购物】东武百货池袋本店（93 折＋10% 免税神店）',meta:'池袋站西口直连 · 10:00–20:00（范例同款核心购物点）',cat:'shop',badges:['must','taxfree','coupon'],lat:35.7295,lng:139.7093,body:'<strong>性价比天花板：</strong><strong>1F 始祖鸟 + 5F mont-bell + 9–10F 优衣库整层</strong>全部在一栋楼里！先在大众点评领 <strong>93 折游客券</strong>，再叠加 <strong>10% 免税</strong>，比街边店多省 7%。',cost:'逛店免费；93折＋免税',dur:'约 3 小时',map:'Tobu Department Store Ikebukuro'},
+          {time:'20:00–21:15',title:'【晚餐】炭烤富士鳗鱼 有乐町店（或东武百货楼上餐厅）',meta:'范例百名店：日比谷 OKUROJI（营业至 22:00，LO 21:00）',cat:'food',badges:['food','must'],lat:35.6725,lng:139.7595,body:'<strong>默认推荐：</strong>逛完池袋坐山手线到有乐町吃范例同款<strong>「炭烤富士鳗鱼」</strong>关西风鳗鱼饭三吃（人均 ¥4,500），吃完坐山手线 11 分钟回品川。<br><strong>省力备选：</strong>直接在东武百货 11–15F 美食街（营业至 22:00）吃完坐山手线内环 28 分钟直达品川。',cost:'人均 ¥2,000–4,500 日元',dur:'约 70 分钟',map:'Sumiyaki Unafuji Yurakucho'}
+        ]
+      },
+      c:{
+        label:'C 下雨 · 东武百货＋银座室内扫货',cost:'交通约 ¥700 日元；含餐约人民币 220–320',
+        flow:'品川山手线外环 → 池袋西口直连东武百货(93/95折+免税扫齐始祖鸟/mont-bell/CPB/优衣库) → 东武11-15F午餐 → 丸之内线直达银座(Uniqlo 12层/松本清/唐吉诃德) → 有乐町炭烤富士鳗鱼晚餐 → 山手线11分钟回品川',
+        items:[
+          {time:'09:30–10:00',title:'【交通】JR 山手线外环：品川站 → 池袋站（西口直连）',meta:'品川站 1 号站台（大崎·涩谷·新宿方向）· 刷手机 Suica · 全程室内不淋雨',cat:'transit',badges:['transit','must'],lat:35.7295,lng:139.7109,body:'约 28 分钟直达池袋，走「西口」地下连廊直接进东武百货，完全不用打伞！',cost:'¥280 日元',dur:'约 28 分钟',map:'Ikebukuro Station'},
+          {time:'10:00–13:30',title:'【室内主力扫货】东武百货池袋本店（先去 2F 换券！）',meta:'池袋西口直连 · 10:00–20:00（1F始祖鸟/CPB/黛珂 · 5F mont-bell · 9-10F优衣库）',cat:'shop',badges:['must','taxfree','coupon'],lat:35.7295,lng:139.7093,body:'一进门先带护照去 <strong>2F 1 号区旅行咨询处</strong>换实体 93/95 折券，叠加 <strong>10% 免税</strong>把始祖鸟女款、mont-bell、优衣库、华歌尔内衣和 CPB/黛珂/SK-II 一次买齐！<strong>好处：今天买齐，D5 上午就能彻底睡懒觉！</strong>',cost:'93/95折＋10%免税',dur:'约 3.5 小时',map:'Tobu Department Store Ikebukuro'},
+          {time:'13:30–14:30',title:'【午餐】东武百货 11–15F 美食街（不淋雨直接吃）',meta:'推荐：人形町今半寿喜烧 / 利久牛舌 / 炸猪排和幸（都在楼上）',cat:'food',badges:['food','must'],lat:35.7292,lng:139.7096,body:'<strong>默认推荐：</strong>直接在东武百货 11–15F 选寿喜烧、牛舌或回转寿司，吃完还能顺手把大包战利品存到车站储物柜再轻装去银座。',cost:'人均 ¥1,500–3,000 日元',dur:'约 60 分钟',map:'Tobu Department Store Ikebukuro'},
+          {time:'14:40–15:05',title:'【交通】东京地铁丸之内线：池袋站 → 银座站',meta:'池袋站始发车（一定有座！）· 刷手机 Suica · 地下直达',cat:'transit',badges:['transit'],lat:35.6712,lng:139.7650,body:'丸之内线从池袋始发约 20 分钟直达银座站，全程地下通道不淋雨。',cost:'¥210 日元',dur:'约 20 分钟',map:'Ginza Station'},
+          {time:'15:10–18:30',title:'【室内逛街】银座 Uniqlo 12 层旗舰店 ＋ 松本清 / 唐吉诃德银座本馆',meta:'银座中央通沿线 · 药妆/护肤/日系女装/轻奢珠宝（agete/三宅一生）全齐',cat:'shop',badges:['must','taxfree','coupon'],lat:35.6700,lng:139.7638,body:'逛 12 层全球最大优衣库旗舰店（含银座限定咖啡＆刺绣定制）、银座松本清（7%券+免税）以及 24 小时唐吉诃德银座本馆，雨天也能逛得很爽。',cost:'免税＋商户券',dur:'约 3 小时',map:'UNIQLO Ginza Flagship Store'},
+          {time:'19:00–20:30',title:'【晚餐】炭烤富士鳗鱼 有乐町店（范例同款百名店）',meta:'日比谷 OKUROJI（距银座步行 5 分钟）· 营业至 22:00（LO 21:00）',cat:'food',badges:['food','must'],lat:35.6725,lng:139.7595,body:'<strong>默认推荐：</strong>关西风炭烤地烧、外皮焦脆的招牌鳗鱼饭三吃（人均 ¥4,500）。<br><strong>平价备选：</strong>银座/有乐町周边拉面或筑地回转寿司（人均 ¥1,500–2,000）。',cost:'人均 ¥1,500–4,500 日元',dur:'约 80 分钟',map:'Sumiyaki Unafuji Yurakucho'},
+          {time:'20:35–20:50',title:'【交通】JR 山手线内环：有乐町站 → 品川站',meta:'有乐町站 2 号站台（新桥·品川方向）· 刷手机 Suica',cat:'transit',badges:['transit'],lat:35.6285,lng:139.7388,body:'仅 4 站 11 分钟直达品川站，出高轮口走 3 分钟回酒店早早休息！',cost:'¥180 日元',dur:'约 11 分钟',map:'Shinagawa Station'}
+        ]
+      }
+    }
+  },
+  {
+    id:'d4',label:'D4 12/8',week:'周二·全天购',title:'新宿 Alpen(10点开门) → 原宿 → 表参道 → 涩谷',sub:'完美利用 10:00–11:00 空窗 · 一路向南绝不折返',tag:'最丝滑全天扫货线',
+    cost:'非购物交通＋餐食约人民币 190',
+    flow:'山手线外环(09:30) → 新宿Alpen TOKYO(10:00开门买鞋+巴塔) → 山手线4分钟至原宿 → 北面Standard → Snow Peak → 午餐 → 拉夫劳伦/Porter/三宅一生 → mont-bell涩谷 → 鬼冢虎 → 晚餐＋Mark City夜景 → MEGA唐吉诃德 → 山手线回品川',
+    note:'神级排法：原宿街边店 11:00 才开门，而新宿 Alpen TOKYO 10:00 就开门且离原宿仅隔 2 站（4 分钟）！先在 Alpen 叠 5% 券拿下鞋和 Patagonia，再一路向南逛限定旗舰店，D3 晚零压力、D4 零浪费。',
+    items:[
+      {time:'09:30–09:55',title:'【交通】JR 山手线外环：品川站 → 新宿站（东口）',meta:'品川站 1 号站台（大崎·涩谷·新宿方向）· 刷手机 Suica',cat:'transit',badges:['transit','must'],lat:35.6909,lng:139.7003,body:'车程约 20 分钟，抵新宿站走<strong>「东口」</strong>步行 1 分钟正好卡点 10:00 进 Alpen TOKYO。',cost:'¥250 日元',dur:'约 25 分钟',map:'Shinjuku Station East Exit'},
+      {time:'10:00–11:05',title:'【折上折第一站】Alpen TOKYO 新宿（10:00 开门人最少）',meta:'新宿区新宿 3-23-7（整栋 8 层）· 10:00–22:00',cat:'shop',badges:['must','taxfree','coupon'],lat:35.6919,lng:139.7013,body:'<strong>精准拿下：</strong><strong>HOKA / On / ASICS Kayano 14 / Salomon 常规款鞋</strong> + <strong>Patagonia 正价款</strong>！10% 免税 + 5% OFF 券，鞋比直营店省 5%，巴塔比直营店直接省 15%。',cost:'10%免税＋5%券',dur:'约 65 分钟',map:'Alpen TOKYO Shinjuku'},
+      {time:'11:08–11:15',title:'【交通】JR 山手线内环：新宿站 → 原宿站（仅 2 站 4 分钟）',meta:'新宿站 14 号站台（涩谷·品川方向）· 刷手机 Suica',cat:'transit',badges:['transit','must'],lat:35.6702,lng:139.7027,body:'只隔代代木 1 站，4 分钟直达原宿站<strong>「表参道口」</strong>，正好原宿街边店刚开门！',cost:'¥150 日元',dur:'约 7 分钟',map:'Harajuku Station'},
+      {time:'11:20–11:55',title:'【必逛】THE NORTH FACE STANDARD（北面紫标/黑标）',meta:'神宫前 6-10-9（原宿站步行 7 分钟）· 11:00–20:00',cat:'shop',badges:['must','taxfree'],lat:35.6673,lng:139.7062,body:'集合店和百货都买不到的<strong>日本限定紫标（Purple Label）＋黑标</strong>，国内溢价高或买不到，必逛！',cost:'可免税（带护照）',dur:'35 分钟',map:'THE NORTH FACE STANDARD Harajuku'},
+      {time:'12:00–12:30',title:'【必逛】Snow Peak 表参道店（本土价＋折上折）',meta:'神宫前 6-2-6（紧邻北面，步行 2 分钟）· 11:00–20:00',cat:'shop',badges:['must','taxfree','coupon'],lat:35.6670,lng:139.7068,body:'日本本土价本身比国内便宜 30%–40%，钛杯 MG-143（半价）与 Flexible Insulated 棉服开衫必看，叠 <strong>10% 免税＋最高 7% 券</strong>。',cost:'10%免税＋最高7%券',dur:'30 分钟',map:'Snow Peak Omotesando'},
+      {time:'12:40–13:40',title:'【午餐】AFURI 原宿店（备选：Juan Bowl 和牛茶泡饭）',meta:'AFURI：千駄谷 3-63-1（10:30–23:00）｜备选：表参道站 B5 口步行 1 分钟',cat:'food',badges:['food','must'],lat:35.6736,lng:139.7042,body:'<strong>默认快吃：</strong>AFURI 原宿店招牌柚子盐/柚子辣拉面（人均 ¥1,500，walk-in 翻台快）。<br><strong>丰盛备选：</strong>范例同款 <strong>Juan Bowl &amp; Tea Tokyo</strong> A5 和牛茶泡饭一饭三吃（11:30–15:30，人均 ¥4,000，支持支付宝）。',cost:'人均 ¥1,500–4,000 日元',dur:'60 分钟',map:'AFURI Harajuku'},
+      {time:'13:50–15:10',title:'【表参道旗舰圈】拉夫劳伦 ＋ 顺路 BAO BAO 三宅一生 / PORTER',meta:'拉夫劳伦（神宫前4-25-15）· 步行 5 分钟圈内即三宅一生青山店 / PORTER 表参道',cat:'shop',badges:['must','taxfree'],lat:35.6672,lng:139.7082,body:'<strong>拉夫劳伦：</strong>160cm/50kg 女生试<strong>女款 XS/S</strong>，更推荐直奔童装区试 <strong>Boys’ L/XL 麻花毛衣＆衬衫</strong>（便宜 40%！）。<br><strong>高价差顺路宝藏：</strong>步行 5 分钟内有 <strong>BAO BAO / PLEATS PLEASE 三宅一生（省约 48%）</strong> 和 <strong>PORTER 表参道（小号斜挎包省约 47%）</strong>！',cost:'10%免税＋刷返现卡',dur:'约 80 分钟',map:'Ralph Lauren Omotesando'},
+      {time:'15:15–15:45',title:'【按需补款】On Tokyo / Salomon 涩谷（只看限定色）',meta:'沿明治通向南步行进涩谷 · 若早间 Alpen 已买齐可直接跳过',cat:'shop',badges:['flex','taxfree'],optional:true,lat:35.6644,lng:139.7025,body:'只补早间 Alpen TOKYO 没尺码的限定配色；On 排队超过 20 分钟直接跳过。',cost:'可免税',dur:'约 30 分钟',map:'Salomon Store Tokyo Shibuya'},
+      {time:'15:50–17:20',title:'【必逛】mont-bell 涩谷店（整栋 5 层）＋ 顺路鬼冢虎涩谷',meta:'宇田川町 11-5（mont-bell）｜神南 1-21-3（鬼冢虎，步行 5 分钟）',cat:'shop',badges:['must','taxfree'],lat:35.6626,lng:139.6987,body:'<strong>mont-bell：</strong>直接买易断货轻量伞、Plasma 1000、限定色；常规款记好尺码，明早去东武百货 5F 叠 93/95 折更省。<br><strong>鬼冢虎（省约 46%）：</strong>Mexico 66 与日本制 Nippon Made 价格极其划算，顺路 5 分钟可看！',cost:'购物另计；鬼冢虎可免税',dur:'约 90 分钟',map:'mont-bell Shibuya'},
+      {time:'17:40–19:20',title:'【晚餐＋夜景】牛かつもと村 炸牛排 ＋ Mark City 2F 十字路口夜景',meta:'炸牛排涩谷多家分店｜备选：Mark City 4F 美登利寿司（17:30 先取号）',cat:'food',badges:['food','photo'],lat:35.6581,lng:139.6990,body:'<strong>默认推荐：</strong>牛かつもと村 石板自烤炸牛排（人均 ¥2,000）。<br><strong>备选：</strong>梅丘寿司之美登利（Mark City 4F，人均 ¥3,000）。<br>饭后顺路走 <strong>Mark City 2F 玻璃联络通道</strong>免费俯拍涩谷十字路口夜景。',cost:'人均 ¥2,000–3,000 日元',dur:'90 分钟',map:'Shibuya Mark City'},
+      {time:'19:30–20:50',title:'【晚间扫货】MEGA 唐吉诃德 涩谷本店（24h 药妆伴手礼）',meta:'宇田川町 28-6（距 Mark City 步行 4 分钟）· 24 小时营业',cat:'shop',badges:['must','taxfree','coupon'],lat:35.6602,lng:139.6978,body:'整栋 7 层超大店，<strong>TAKAMI 小蓝瓶、Obagi、珂润、怡丽丝尔、EVE、合利他命、零食伴手礼（省 45%–55%）</strong>一站式扫齐！联网打开电子券享 10% 免税 + 满额 5%–7% 折扣。',cost:'10%免税＋5–7%券',dur:'约 80 分钟',map:'MEGA Don Quijote Shibuya'},
+      {time:'21:00–21:20',title:'【交通】JR 山手线内环：涩谷站 → 品川站',meta:'涩谷站 1 号站台（大崎·品川方向）· 刷手机 Suica',cat:'transit',badges:['transit'],lat:35.6285,lng:139.7388,body:'仅 5 站约 13 分钟直达品川，出高轮口步行 3 分钟回酒店整理装箱！',cost:'¥230 日元',dur:'约 15 分钟',map:'Shinagawa Station'}
+    ]
+  },
+  {
+    id:'d5',label:'D5 12/9',week:'周三·补货离境',title:'东武百货池袋/银座补货 → 成田 T1 离境',sub:'10:00 精准补货 · 13:45 回主塔取箱 · 19:00 ZH652',tag:'N’EX 兜底 14:54',
+    cost:'市内 JR ¥560＋N’EX ¥2,600＋午餐',
+    flow:'品川王子退房寄箱(09:15) → 山手线直达东武百货池袋(10:00开门93折+免税补货) → 山手线回品川 → 品川午餐 → 13:45取箱 → 13/14番线14:24 N’EX → 成田T1退税→托运 → 19:00 ZH652',
+    note:'砍掉品川水族馆，上午留给最划算的「东武百货池袋（始祖鸟/mont-bell/优衣库 93折+免税）」或「银座 Uniqlo/松本清」精准补货；12:00 前出发回品川绝不误机！',
+    items:[
+      {time:'08:30–09:20',title:'【退房寄箱】品川王子主塔退房，大箱寄存前台',meta:'11:00 前退房 · 随身包分出深圳过夜用品与充电宝',cat:'stay',badges:['must'],lat:35.6279,lng:139.7354,body:'提早退房寄箱轻装出门，护照原件随身带（上午购物退税要用）。',cost:'寄存免费',dur:'50 分钟',map:'Shinagawa Prince Hotel'},
+      {time:'09:25–09:55',title:'【交通】JR 山手线外环：品川站 → 池袋站（或内环→有乐町/银座）',meta:'去池袋：1号站台（大崎·涩谷·新宿方向，28分钟）｜去银座：3号站台至有乐町（11分钟）',cat:'transit',badges:['transit','must'],lat:35.7295,lng:139.7109,body:'直接刷手机 Suica 进出站。抵池袋后从<strong>「西口」</strong>出站即直连东武百货（若选银座，从有乐町站中央口出步行 4 分钟即到银座 Uniqlo 12 层全球旗舰店）。',cost:'¥280 日元（银座 ¥180）',dur:'约 28 分钟',map:'Ikebukuro Station'},
+      {time:'10:00–11:55',title:'【折上折收官】东武百货池袋本店（先去 2F 换券！）',meta:'东武百货 10:00 开门（1F始祖鸟女款/CPB/黛珂 / 5F mont-bell / 9-10F优衣库）',cat:'shop',badges:['must','taxfree','coupon'],lat:35.7295,lng:139.7093,body:'<strong>默认首选东武百货：</strong>一进门先带护照去 <strong>2F 1 号区旅行咨询处</strong> 换实体 93/95 折券，叠加 <strong>10% 免税</strong> 一口拿下 <strong>始祖鸟女款 XS/S、mont-bell 日版女款 S/M、优衣库、以及 CPB/SK-II/黛珂专柜护肤</strong>（限现金/银联/支付宝/微信结账）！<br><strong>备选银座线：</strong>如果前两天已买齐，改去银座 Uniqlo 12 层全球旗舰店＋松本清。',tips:['<strong>时间红线：</strong>最迟 <strong>12:00 离开池袋</strong>（银座最迟 12:15），确保 12:30 回到品川吃午饭。'],cost:'93/95折＋10%免税',dur:'约 2 小时',map:'Tobu Department Store Ikebukuro'},
+      {time:'12:00–12:30',title:'【交通】JR 山手线内环：池袋站 → 品川站',meta:'池袋站 5/6 号站台（新宿·涩谷·品川方向）· 刷手机 Suica',cat:'transit',badges:['transit','must'],lat:35.6285,lng:139.7388,body:'直达品川约 28 分钟，出高轮口直接进午餐店。',cost:'¥280 日元',dur:'约 28 分钟',map:'Shinagawa Station'},
+      {time:'12:35–13:45',title:'【午餐＋取箱】つばめグリル 燕子汉堡排（备选：品川面达七人众）→ 取箱',meta:'高轮口步行 2 分钟 · 最迟 13:45 回品川王子主塔取大箱',cat:'food',badges:['food','must'],lat:35.6290,lng:139.7371,body:'<strong>默认推荐：</strong>若 D2 去了热海没吃到，今天正好补吃<strong>「つばめグリル 燕子汉堡排 品川站前店」</strong>（就在酒店斜对面，人均 ¥2,200）。<br><strong>快吃备选：</strong><strong>「品川面达七人众」</strong>拉面街（人均 ¥1,200）。饭后顺手在品川站 <code>ecute</code> 补伴手礼（Tokyo Banana / NY Perfect Cheese）。',cost:'人均 ¥1,200–2,200 日元',dur:'约 70 分钟',map:'Tsubame Grill Shinagawa'},
+      {time:'14:24–15:27',title:'【交通】JR N’EX 成田特快：品川站 → 成田机场 T1',meta:'JR 品川站 13/14 番线（横须贺·总武快速线站台）· 全席指定',cat:'transit',badges:['transit','warn'],lat:35.6285,lng:139.7388,body:'<strong>买票/划座：</strong>用 D2 买的 N’EX 往返票（去程回程联票）提前在绿色售票机划好 14:24 座位，14:10 前带大箱走电梯抵 13/14 番线，核对车厢号上车。',tips:['<strong>兜底班次：</strong>若错过 14:24，立刻在机器免费改划下一班 <strong>14:54（15:57 抵 T1）</strong>，对 19:00 起飞依然极其充裕。'],cost:'往返票分摊 ¥2,600 日元',dur:'约 63 分钟',map:'Shinagawa Station'},
+      {time:'15:35–19:00',title:'【机场＆航班】成田 T1 海关退税 → 托运 → ZH652 飞深圳',meta:'19:00–23:45 飞往深圳宝安 T3（当地时间）',cat:'transit',badges:['transit','must'],lat:35.7647,lng:140.3863,body:'<strong>⚠️ 退税顺序（极重要）：</strong>抵 T1 后<strong>先按指示去海关完成免税商品确认/退税，再前往深航柜台办理托运</strong>（当面问清深圳段行李是否直挂）；消耗品免税密封袋离境前切勿拆封。',cost:'机票已含 ¥2,881',dur:'值机＋飞行 5h45m',map:'Narita Airport Terminal 1'}
+    ]
+  },
+  {
+    id:'d6',label:'D6 12/10',week:'周四·返杭上班',title:'深圳中转 → 杭州 → 杭州西溪园区上班',sub:'05:45 返场 · 09:35 抵杭 · 约 11:10 抵杭州西溪园区',tag:'落地直奔杭州西溪园区',
+    cost:'免费酒店确认则 ¥0；机场至杭州西溪园区打车约 ¥110（地铁约 ¥10–25）',
+    flow:'23:45 抵深圳T3 → 00:30 出关取箱找深航中转柜台 → 01:00 入睡 → 05:45 返场 → 07:35 ZH9881 → 09:35 杭州萧山T3 → 打车/19号线 → 约 11:10 杭州西溪园区上班',
+    note:'深航免费中转住宿与接驳车需提前取得确认信息；落地萧山 T3 后直奔杭州西溪园区上班，若采购大件行李太重，可在机场顺丰直寄回杭州出发地轻装去公司。',
+    items:[
+      {time:'12/9 23:45–01:00',title:'【中转住宿】深圳宝安 T3 入境取箱 → 深航中转柜台接驳',meta:'T3 到达大厅深航中转住宿服务台',cat:'stay',badges:['transit','must'],lat:22.6251,lng:113.8145,body:'凭深航确认信息乘接驳车回中转酒店，快速洗漱睡觉；次日 <strong>05:45 前出发、06:15 前返抵 T3</strong> 办国内托运安检。',cost:'确认免费则 ¥0',dur:'过夜中转',map:'Shenzhen Baoan International Airport Terminal 3'},
+      {time:'07:35–09:35',title:'【交通】深航 ZH9881：深圳 T3 → 杭州萧山 T3',meta:'已购机票 · 09:35 落地，提箱约 10:05–10:15 出航站楼',cat:'transit',badges:['transit','must'],lat:30.2369,lng:120.4326,body:'落地杭州萧山 T3 提取行李。',tips:['<strong>轻装上班技巧：</strong>如果日本买的大件箱子太重，直接在萧山机场顺丰寄回「杭州出发地」，背双肩包轻装去杭州西溪园区上班！'],cost:'机票已含 ¥2,881',dur:'飞行 2 小时',map:'杭州萧山国际机场T3航站楼'},
+      {time:'10:15–11:15',title:'【交通】萧山机场 T3 → 杭州西溪园区',meta:'方案① 打车直达（50–65分钟）｜方案② 地铁 19 号线快线＋打车',cat:'transit',badges:['transit','must'],lat:30.2643,lng:120.1046,body:'<strong>方案① 打车直达（带箱首选）：</strong>10:15 已过早高峰，T3 网约车上客区直达杭州西溪园区约 50–65 分钟（¥100–130），约 <strong>11:10 到工位</strong>。<br><strong>方案② 地铁 19 号线（不堵车）：</strong>步行至交通中心 B2 乘 <strong>19 号线（往火车西站方向，车厢有行李架）</strong>至<strong>「五联站」</strong>（约 40 分钟），出站打车 10 分钟即到杭州西溪园区（或西湖文化广场换 3 号线至「古墩路站」）。',tips:['<strong>职场收尾：</strong>提前在 12/9 晚把工牌、电脑（若有）及上班穿搭分装好，到园区直接吃顿午饭开工！'],cost:'打车约 ¥110（地铁+打车约 ¥25）',dur:'约 55–65 分钟',map:'杭州西溪园区'}
+    ]
+  }
+];
+
+const checks = [
+  ['suica','iPhone 钱包提前开通电子 Suica 西瓜卡（充 ¥5,000）','东京地铁、山手线、普通 JR、河口湖巴士全靠刷手机，彻底告别现场买票。'],
+  ['docs','核对护照、签证、机票姓名与托运行李额','确认 IJ006 托运额；深航行李是否直挂以现场答复为准。'],
+  ['rail','预订 12/5 杭州东→上海虹桥高铁（推荐 15:00–16:00）','14:30 从杭州出发地打车出发；上海新川路酒店 ¥290（个人）已入账。'],
+  ['coupons','提前领好优惠券：大众点评东武百货 93 折＋唐吉诃德/Alpen 券','东武百货 93 折＋10% 免税买始祖鸟/mont-bell/优衣库最划算。'],
+  ['shuttle','确认新川路酒店 12/6 早班免费送机车','能 06:00 前送达浦东 T2 才坐，否则预约 05:15 网约车。'],
+  ['vjw','两人分别填写 Visit Japan Web 并存离线截图','录入 IJ006、品川王子地址及海关申报。'],
+  ['mobile','开通中国移动日本 5 天 5GB 流量包（¥29.99）','发 GMJPLY5 至 10086 并二次确认生效。'],
+  ['warm','准备 12 月热海/富士山防风保暖装备','暖宝宝、一次性坐垫、围巾手套。'],
+  ['weather','12/6 晚查富士山云量，敲定 12/7 A/B/C','选 A 后立刻订新宿去程＋河口湖回程高速巴士。'],
+  ['sz','确认深航深圳免费中转酒店与接驳车','提前拿到确认信息并记好 T3 中转柜台位置。']
+];
+
+const budget = [
+  ['已购三段机票','人民币 2,881','Joey 一张订单（IJ006 + ZH652 + ZH9881）'],
+  ['品川王子大饭店 3 晚','人民币 1,330.91','整单 ¥2,661.82 的一半'],
+  ['12/5 上海新川路轻居酒店','人民币 290','Joey 个人承担'],
+  ['日本交通','约人民币 689','N’EX、热海普通车、富士山 A、购物日/补货日 JR'],
+  ['日本餐食','约人民币 500','按约 ¥12,000 日元基础估算'],
+  ['中国境内交通与餐食','约人民币 210','打车东站＋高铁＋地铁＋浦东打车＋川沙餐食'],
+  ['上网＋旅行保险','约人民币 100','日本流量包 ¥29.99＋保险及余量']
+];
+
+const deals = [
+  // S 级：省 45% - 68%
+  {id:'mb_sc',tier:'S',storeKey:'tobu',store:'D5 东武百货 5F / D4 涩谷 · 女码 S/M',brand:'mont-bell 女款',name:'Storm Cruiser Jacket Women’s（防风防水修身冲锋衣）',cn:'¥2,500–2,999',jp:'¥22,000 → 约 ¥792–834',save:'省约 68%',q:'mont-bell Storm Cruiser Jacket Women'},
+  {id:'mb_rt',tier:'S',storeKey:'tobu',store:'D5 东武百货 5F / D4 涩谷 · 女码 S/M',brand:'mont-bell 女款',name:'Rain Trekker / Rain Dancer GTX 硬壳冲锋衣',cn:'¥2,600–2,999',jp:'约 ¥980–1,100',save:'省约 60%',q:'mont-bell Rain Trekker Women'},
+  {id:'pata_k_rx',tier:'S',storeKey:'alpen',store:'D4 早 Alpen TOKYO · 🔥160cm 大童作弊码 XL/XXL',brand:'Patagonia 大童款',name:'Kids’ Retro-X Jacket（160cm 穿大童巨显腿长！）',cn:'¥1,350–2,099',jp:'¥22,000 → 约 ¥792',save:'省约 50%–62%',q:'Patagonia Kids Retro-X Jacket Women'},
+  {id:'sp_mug',tier:'S',storeKey:'d4',store:'D4 表参道 Snow Peak（叠 7% 券）',brand:'Snow Peak',name:'单层钛杯 450ml（MG-143）',cn:'¥199',jp:'¥2,475 → 约 ¥87–103',save:'省约 56%',q:'Snow Peak MG-143 Titanium 450'},
+  {id:'arc_bsl',tier:'S',storeKey:'tobu',store:'D5 东武百货 1F（93/95折+免税）· 女码 XS/S',brand:'Arc’teryx 始祖鸟女款',name:'Beta SL Jacket Women’s（收腰显瘦轻量硬壳）',cn:'¥5,400',jp:'¥68,200 → 约 ¥2,456',save:'省约 55%',q:'Arcteryx Beta SL Jacket Women'},
+  {id:'mb_sd',tier:'S',storeKey:'tobu',store:'D5 东武百货 5F / D4 涩谷 · 女码 S/M',brand:'mont-bell 女款',name:'Superior Down Round Neck（800蓬圆领内胆，叠穿神）',cn:'¥1,200–1,400',jp:'¥15,000 → 约 ¥569',save:'省约 55%',q:'mont-bell Superior Down Round Neck Women'},
+  {id:'mb_bag',tier:'S',storeKey:'d4',store:'D4 涩谷 mont-bell / D5 东武 5F · 🔥Mantis 26 平替',brand:'mont-bell 背包',name:'Balance Light 20 / Flat Iron 20（极轻不显龟壳）',cn:'¥800–1,050',jp:'¥11,000–15,000 → 约 ¥420–560',save:'省约 50%',q:'mont-bell Flat Iron Pack 20 backpack'},
+  {id:'mb_mw',tier:'S',storeKey:'d4',store:'D4 涩谷 mont-bell / D5 东武 · 女码 S/M',brand:'mont-bell 女款',name:'Super Merino Wool 美丽奴羊毛保暖打底',cn:'¥650–900',jp:'约 ¥280–420',save:'省约 52%',q:'mont-bell Super Merino Wool Women'},
+  {id:'mb_p1000',tier:'S',storeKey:'d4',store:'D4 涩谷 mont-bell 5 层店 · 女码 S/M',brand:'mont-bell 女款',name:'Plasma 1000 Down Women’s（1000蓬超轻羽绒）',cn:'¥2,000–2,500',jp:'¥28,380 → 约 ¥1,076',save:'省约 51%',q:'mont-bell Plasma 1000 Down Women'},
+  {id:'desc_jk',tier:'S',storeKey:'tobu',store:'D5 东武百货 / 涩谷·新宿专柜 · 女码 S/M',brand:'Descente 迪桑特',name:'女款机能软壳 / ALLTERRAIN 硬壳（本土半价！）',cn:'¥3,000–5,500',jp:'约 ¥1,200–2,200',save:'省约 50%',q:'Descente Allterrain Women Japan'},
+  {id:'rl_boys',tier:'S',storeKey:'d4',store:'D4 表参道拉夫劳伦童装区 · 🔥Boys’ L/XL',brand:'拉夫劳伦 大童款',name:'Boys’ L/XL 麻花毛衣＆牛津衬衫（成人 6 折价！）',cn:'¥1,690（女款官价）',jp:'约 ¥710–835',save:'省约 50%+',q:'Ralph Lauren Boys Cable Knit Sweater women'},
+  {id:'im_bb',tier:'S',storeKey:'d4',store:'D4 青山/表参道三宅一生 / D5 东武百货',brand:'三宅一生 BAO BAO',name:'Lucent 6×6 经典菱格托特包（极轻不压个子）',cn:'¥3,300–3,800',jp:'¥44,000 → 约 ¥1,668',save:'省约 50%',q:'BAO BAO Issey Miyake Lucent 6x6'},
+  {id:'cos_takami',tier:'S',storeKey:'drug',store:'D4 晚 MEGA 唐吉诃德 / 松本清（免税+5–7%券）',brand:'TAKAMI / Obagi / 怡丽丝尔',name:'小蓝瓶 / Obagi 维C / 怡丽丝尔金管防晒 / 珂润',cn:'国内官方价高',jp:'药妆免税+5–7%券',save:'省约 50%',q:'TAKAMI Obagi Elixir sunscreen Japan'},
+  {id:'arc_gm',tier:'S',storeKey:'tobu',store:'D5 东武百货 1F（93/95折+免税）· 女码 XS/S',brand:'Arc’teryx 始祖鸟女款',name:'Gamma Hoody 软壳 / Squamish 轻量防风皮壳',cn:'¥3,500 / ¥2,000',jp:'约 ¥1,822 / ¥980',save:'省约 48%–50%',q:'Arcteryx Gamma Hoody Squamish Women'},
+  {id:'wac_bra',tier:'S',storeKey:'tobu',store:'D5 东武百货 / 新宿高岛屋',brand:'Wacoal 华歌尔',name:'日本本土线 / Salute 高端蕾丝内衣套装',cn:'¥650–1,200/套',jp:'约 ¥320–600/套',save:'省约 48%',q:'Wacoal Salute Japan lingerie'},
+  {id:'porter_tk',tier:'S',storeKey:'d4',store:'D4 表参道 PORTER 旗舰店 · 🔥通勤双肩/斜挎升级',brand:'Porter 吉田包',name:'日标 TANKER / PLAN 双肩包＆小斜挎包',cn:'¥2,200–3,200',jp:'约 ¥1,168–1,600',save:'省约 47%',q:'Porter Plan Rucksack Tanker women Japan'},
+  {id:'ot_m66',tier:'S',storeKey:'d4',store:'D4 涩谷鬼冢虎（mont-bell 步行 5 分）',brand:'鬼冢虎 Onitsuka Tiger',name:'Mexico 66 / 日本制 Nippon Made（显脚纤细）',cn:'¥1,090 / ¥2,490',jp:'约 ¥584 / ¥1,334',save:'省约 46%',q:'Onitsuka Tiger Mexico 66 women'},
+  {id:'cos_cpb',tier:'S',storeKey:'drug',store:'D5 东武百货 1F（叠93/95折） / 成田 T1 免税',brand:'CPB 肌肤之钥',name:'黑管长管隔离（妆前乳天花板）',cn:'¥540',jp:'约 ¥292',save:'省约 46%',q:'Cle de Peau Correcting Cream Veil'},
+  {id:'greg_fd',tier:'S',storeKey:'alpen',store:'D4 早 Alpen TOKYO（5%券+免税）· 🔥Mantis 26 平替',brand:'Gregory 格里高利',name:'Fine Day 16L / Easy Peasy Day 18L（日本女生国民包）',cn:'¥1,090–1,290',jp:'¥17,600 → 约 ¥590–640',save:'省约 46%',q:'Gregory Fine Day 16L backpack women'},
+  {id:'arc_beta',tier:'S',storeKey:'tobu',store:'D5 东武百货 1F（93/95折+免税）· 女码 XS/S',brand:'Arc’teryx 始祖鸟女款',name:'Beta Jacket Women’s（收腰全能硬壳）',cn:'¥4,500',jp:'¥68,200 → 约 ¥2,456',save:'省约 45%',q:'Arcteryx Beta Jacket Women'},
+  {id:'agete_j',tier:'S',storeKey:'d4',store:'D4 青山旗舰店 / D5 东武百货专柜',brand:'agete 阿卡朵',name:'K10 / K18 天然宝石轻奢项链＆戒指（小巧精致）',cn:'¥2,800–4,500',jp:'约 ¥1,500–2,500',save:'省约 45%',q:'agete K10 necklace ring Japan'},
+  {id:'vw_orb',tier:'S',storeKey:'d4',store:'D4 原宿/青山 / 百货专柜',brand:'Vivienne Westwood',name:'西太后土星项链＆耳钉（日本特供线）',cn:'¥2,200–3,500',jp:'约 ¥1,200–1,900',save:'省约 45%',q:'Vivienne Westwood orb necklace Japan'},
+  {id:'im_pp',tier:'S',storeKey:'d4',store:'D4 青山三宅一生 / D5 东武百货',brand:'三宅一生 PLEATS PLEASE',name:'女装经典褶皱阔腿裤 / 连衣裙（垂坠显高）',cn:'¥2,600–3,500',jp:'约 ¥1,376–1,835',save:'省约 45%',q:'Pleats Please Issey Miyake pants women'},
+
+  // A 级：省 35% - 44%
+  {id:'hoka_c',tier:'A',storeKey:'alpen',store:'D4 早 Alpen TOKYO（5%券+免税）',brand:'HOKA 女款',name:'Clifton 10/11（3.5cm 隐形增高，暴走不累）',cn:'¥1,199–1,299',jp:'¥19,800 → 约 ¥713',save:'省约 43%',q:'HOKA Clifton 10 women'},
+  {id:'asics_k14',tier:'A',storeKey:'alpen',store:'D4 早 Alpen TOKYO（5%券+免税）',brand:'ASICS 亚瑟士',name:'GEL-KAYANO 14（白银女生穿搭顶流）',cn:'¥1,190–1,290',jp:'¥19,800 → 约 ¥713',save:'省约 43%',q:'ASICS GEL-KAYANO 14 women'},
+  {id:'mb_umb',tier:'A',storeKey:'d4',store:'D4 涩谷 mont-bell（极易断货先买）',brand:'mont-bell',name:'Travel Sun Block 50（130g 超轻防晒晴雨伞）',cn:'¥420–480',jp:'¥6,800 → 约 ¥258',save:'省约 43%',q:'mont-bell Travel Sun Block Umbrella 50'},
+  {id:'sp_card',tier:'A',storeKey:'d4',store:'D4 表参道 Snow Peak（7%券+免税）· 女码 1/S',brand:'Snow Peak 女款',name:'Flexible Insulated Cardigan（山系保暖棉服开衫）',cn:'¥1,500–1,700',jp:'¥26,400 → 约 ¥931',save:'省约 42%',q:'Snow Peak Flexible Insulated Cardigan women'},
+  {id:'cos_skii',tier:'A',storeKey:'drug',store:'D5 东武百货 1F / 成田 T1 免税店',brand:'SK-II',name:'神仙水 230ml（专柜/机场免税更新鲜）',cn:'¥1,690',jp:'约 ¥980',save:'省约 42%',q:'SK-II Facial Treatment Essence 230ml'},
+  {id:'cos_dec',tier:'A',storeKey:'drug',store:'D5 东武百货 1F（叠 93/95 折）',brand:'黛珂 / 澳尔滨',name:'二代小紫瓶 50ml / 澳尔滨健康水 330ml',cn:'¥890 / ¥640',jp:'约 ¥440 / ¥340',save:'省约 42%–47%',q:'Cosme Decorte Liposome Albion Skin Conditioner'},
+  {id:'on_ct',tier:'A',storeKey:'alpen',store:'D4 早 Alpen TOKYO（5%券+免税）',brand:'On 昂跑女款',name:'Cloudtilt 云朵鞋（超轻显脚小，配阔腿裤绝美）',cn:'¥1,490',jp:'¥24,200 → 约 ¥872',save:'省约 41%',q:'On Cloudtilt women outfit'},
+  {id:'arc_atom',tier:'A',storeKey:'tobu',store:'D5 东武百货 1F（93/95折+免税）· 女码 XS/S',brand:'Arc’teryx 始祖鸟女款',name:'Atom Hoody 棉服 / Cerium 850蓬鹅绒',cn:'¥3,000 / ¥4,800',jp:'约 ¥1,783 / ¥2,850',save:'省约 41%',q:'Arcteryx Atom Cerium Hoody Women'},
+  {id:'cdg_play',tier:'A',storeKey:'d4',store:'涩谷 PARCO / 青山 / 银座 DSM',brand:'CDG PLAY 川久保玲',name:'小红心羊毛开衫 / 经典短袖 T 恤',cn:'¥2,100 / ¥680',jp:'约 ¥1,250 / ¥400',save:'省约 40%',q:'CDG PLAY cardigan women'},
+  {id:'gp_home',tier:'A',storeKey:'tobu',store:'D5 东武百货 / 新宿·涩谷 LUMINE',brand:'Gelato Pique / Snidel',name:'日系软糯家居服＆小个子友好女装',cn:'¥800–1,200',jp:'约 ¥480–720',save:'省约 40%',q:'Gelato Pique Japan pajamas'},
+  {id:'hoka_b',tier:'A',storeKey:'alpen',store:'D4 早 Alpen TOKYO（5%券+免税）',brand:'HOKA 女款',name:'Bondi 9（厚底增高缓震王，显腿细）',cn:'¥1,399–1,499',jp:'¥24,200 → 约 ¥872',save:'省约 40%',q:'HOKA Bondi 9 women'},
+  {id:'tnf_bag',tier:'A',storeKey:'d4',store:'D4 原宿 NORTH FACE STANDARD · 🔥Mantis 26 颜值替代',brand:'北面紫标 背包',name:'Field Day Pack 20L（65/35 防泼水复古通勤包）',cn:'¥1,500–1,650（代购）',jp:'¥24,200 → 约 ¥917',save:'省约 40% · 限定',q:'North Face Purple Label Field Day Pack'},
+  {id:'pata_np',tier:'A',storeKey:'alpen',store:'D4 早 Alpen TOKYO（5%券+免税）· 女码 XS/S',brand:'Patagonia 成人女款',name:'Classic Retro-X / Nano Puff 轻量棉服',cn:'¥1,999–2,199',jp:'约 ¥1,228–1,268',save:'省约 39%–40%',q:'Patagonia Nano Puff Women'},
+  {id:'cos_pola',tier:'A',storeKey:'drug',store:'D5 东武百货 1F / 成田 T1 免税店',brand:'POLA / SUQQU',name:'POLA 黑 B.A 化妆水 120ml / SUQQU 五代粉霜',cn:'¥1,490 / ¥880',jp:'约 ¥860 / ¥540',save:'省约 38%–42%',q:'POLA BA Lotion SUQQU The Foundation'},
+
+  // B 级：省 20% - 34%（日本限定 / 顺手捎带）
+  {id:'porter_shea',tier:'S',storeKey:'d4',store:'D4 表参道 PORTER / D5 东武 · 🔥高颜值通勤天花板',brand:'PORTER GIRL 女线',name:'SHEA Daypack (S)（极简丝光防泼水，配大衣绝美）',cn:'¥2,600–3,200',jp:'¥38,500–44,000 → 约 ¥1,460–1,668',save:'省约 45%',q:'PORTER GIRL SHEA Daypack S women'},
+  {id:'tnf_ns',tier:'A',storeKey:'alpen',store:'D4 早 Alpen / 原宿北面 · 🔥高颜值极简 18L',brand:'THE NORTH FACE 日线',name:'W Never Stop Daypack 18L（哑光极简，燕麦/黑色超百搭）',cn:'¥950–1,100',jp:'¥15,400 → 约 ¥584',save:'省约 42%',q:'The North Face W Never Stop Daypack women Japan'},
+  {id:'ss_dp',tier:'A',storeKey:'d4',store:'D4 表参道/涩谷 BEAMS 选品店 · 🔥日系极简颜值王',brand:'Standard Supply',name:'SIMPLICITY Daily Daypack（线条极简高级，配色绝）',cn:'¥1,350–1,600',jp:'¥22,000 → 约 ¥834',save:'省约 42%',q:'Standard Supply Daily Daypack women'},
+  {id:'arc_m16',tier:'A',storeKey:'tobu',store:'D5 东武百货 1F（93/95折+免税）· 160cm 比 26 更合身',brand:'Arc’teryx 始祖鸟',name:'Mantis 16 背包（160cm 女生黄金尺寸，不显龟壳）',cn:'¥1,200–1,300',jp:'¥22,000 → 约 ¥780–800',save:'省约 38%',q:'Arcteryx Mantis 16 backpack women'},
+  {id:'tnf_sd',tier:'B',storeKey:'d4',store:'D4 原宿 NORTH FACE STANDARD · 女码 WS/WM',brand:'北面紫标女款',name:'65/35 短款羽绒 / Mountain Wind 防风外套',cn:'¥3,800 / ¥1,800',jp:'约 ¥2,627 / ¥1,209',save:'省约 31% · 限定',q:'North Face Purple Label 65/35 Short Down Women'},
+  {id:'sal_gtx',tier:'B',storeKey:'alpen',store:'D4 早 Alpen / D4 涩谷',brand:'Salomon 女款',name:'XT-6 GTX 防水款 / 日本限定配色',cn:'¥1,598',jp:'约 ¥1,150–1,200',save:'省约 25%',q:'Salomon XT-6 GTX women'},
+  {id:'uq_ht',tier:'B',storeKey:'tobu',store:'D5 东武百货 9–10F（叠 93/95 折+免税）',brand:'Uniqlo 优衣库',name:'HEATTECH 保暖内衣 / 轻型羽绒 / 联名款',cn:'国内官价',jp:'折上折＋免税',save:'省约 20%–25%',q:'Uniqlo Japan Heattech Ultra Light Down'}
+];
+
+const store = (() => {
+  try { localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return localStorage; }
+  catch { return {getItem:()=>null,setItem:()=>{}}; }
+})();
+
+let activeDayId = store.getItem('pi_day_v2') || 'd4';
+let activeOpt = store.getItem('pi_opt_v2') || 'a';
+let activeIdx = 0;
+let leafletReady = false;
+let lMap = null, lMarkers = [], lLine = null;
+
+function getDayData() {
+  const d = days.find(x => x.id === activeDayId) || days[0];
+  if (d.options) {
+    const opt = d.options[activeOpt] || d.options.a;
+    return { ...d, items: opt.items, cost: opt.cost, flow: opt.flow, optLabel: opt.label };
+  }
+  return d;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function renderDayBar() {
+  document.getElementById('day-bar').innerHTML = days.map(d =>
+    `<button class="day-btn ${d.id === activeDayId ? 'active' : ''}" data-day="${d.id}"><strong>${safe(d.label)}</strong><span>${safe(d.week)}</span></button>`
+  ).join('');
+  document.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
+    activeDayId = b.dataset.day;
+    activeIdx = 0;
+    store.setItem('pi_day_v2', activeDayId);
+    renderDayBar();
+    renderSidebar();
+    renderMap(true);
+  }));
+}
+
+function renderSidebar() {
+  const d = getDayData();
+  const optHtml = d.options ? `<div class="opt-bar">${Object.entries(d.options).map(([k, v]) =>
+    `<button class="opt-btn ${k === activeOpt ? 'active' : ''}" data-opt="${k}">${safe(v.label)}</button>`
+  ).join('')}</div>` : '';
+
+  const cardsHtml = d.items.map((x, i) => {
+    const badges = (x.badges || []).map(k => badgeDef[k] ? `<span class="badge ${badgeDef[k][1]}">${badgeDef[k][0]}</span>` : '').join('');
+    const tips = x.tips && x.tips.length ? `<div class="poi-tips"><ul>${x.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>` : '';
+    return `<article class="poi-card ${i === activeIdx ? 'active' : ''} ${x.cat === 'transit' ? 'is-transit' : ''} ${x.optional ? 'optional' : ''}" data-idx="${i}">
+      <div class="poi-top">
+        <div class="pin-num pin-${x.cat || 'transit'}">${i + 1}</div>
+        <div class="poi-main">
+          <div class="poi-time-row"><span class="poi-time">${safe(x.time)}</span><div class="badges">${badges}</div></div>
+          <h3 class="poi-title">${safe(x.title)}</h3>
+          <p class="poi-meta">${safe(x.meta)}</p>
+        </div>
+      </div>
+      <p class="poi-body">${x.body}</p>
+      ${tips}
+      <div class="poi-foot">
+        <span class="poi-cost">${safe(x.cost)}</span>
+        ${x.dur ? `<span class="poi-dur">${safe(x.dur)}</span>` : ''}
+        <div class="poi-actions">
+          <a href="${safe(gmap(x.map || x.title))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps ↗</a>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  const noteLinksHtml = (d.noteLinks && d.noteLinks.length)
+    ? `<div class="note-links">${d.noteLinks.map(([label, url]) => `<a class="note-link" href="${safe(url)}" target="_blank" rel="noopener">${safe(label)} ↗</a>`).join('')}</div>`
+    : '';
+  document.getElementById('sidebar-scroll').innerHTML = `
+    <div class="day-header">
+      <div><h2>${safe(d.title)}</h2><p>${safe(d.sub)}</p></div>
+      <span class="day-tag">${safe(d.tag)}</span>
+    </div>
+    ${optHtml}
+    ${d.flow ? `<div class="flow-box"><b>当日动线</b>${safe(d.flow)}</div>` : ''}
+    ${d.note ? `<div class="note-box">${safe(d.note)}${noteLinksHtml}</div>` : ''}
+    <div class="poi-list">${cardsHtml}</div>
+    <div class="day-foot"><strong>当日费用参考</strong><span>${safe(d.cost)}</span></div>
+  `;
+
+  document.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
+    activeOpt = b.dataset.opt;
+    activeIdx = 0;
+    store.setItem('pi_opt_v2', activeOpt);
+    renderSidebar();
+    renderMap(true);
+  }));
+
+  document.querySelectorAll('.poi-card').forEach(c => c.addEventListener('click', () => {
+    selectPoi(Number(c.dataset.idx), true);
+  }));
+}
+
+function selectPoi(idx, focusMap) {
+  activeIdx = idx;
+  document.querySelectorAll('.poi-card').forEach((c, i) => c.classList.toggle('active', i === idx));
+  const card = document.querySelector(`.poi-card[data-idx="${idx}"]`);
+  if (card && !focusMap) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  if (leafletReady && lMap && lMarkers[idx]) {
+    lMarkers.forEach((m, i) => {
+      const el = m.getElement();
+      if (el) {
+        const pin = el.querySelector('.custom-pin');
+        if (pin) pin.classList.toggle('is-active', i === idx);
+      }
+    });
+    const ll = lMarkers[idx].getLatLng();
+    if (focusMap) lMap.flyTo(ll, Math.max(lMap.getZoom(), 14), { duration: 0.6 });
+    lMarkers[idx].openPopup();
+  } else {
+    renderFallbackMap();
+  }
+}
+
+function renderMap(fitAll) {
+  const d = getDayData();
+  if (leafletReady && lMap) {
+    lMarkers.forEach(m => lMap.removeLayer(m));
+    if (lLine) lMap.removeLayer(lLine);
+    lMarkers = [];
+    const pts = [];
+    d.items.forEach((x, i) => {
+      const ll = [x.lat, x.lng];
+      if (!x.optional) pts.push(ll);
+      const col = pinColor[x.cat] || '#2d5aa8';
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="custom-pin ${i === activeIdx ? 'is-active' : ''}" style="background:${col}">${i + 1}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -14]
+      });
+      const marker = L.marker(ll, { icon }).addTo(lMap);
+      marker.bindPopup(`
+        <div class="pop-time">${safe(x.time)}</div>
+        <div class="pop-title">${i + 1}. ${safe(x.title)}</div>
+        <div class="pop-meta">${safe(x.meta)}</div>
+        <a class="pop-link" href="${safe(gmap(x.map || x.title))}" target="_blank" rel="noopener">打开 Google Maps 导航 ↗</a>
+      `);
+      marker.on('click', () => selectPoi(i, false));
+      lMarkers.push(marker);
+    });
+    if (pts.length >= 2) {
+      lLine = L.polyline(pts, { color: '#223661', weight: 3.5, opacity: 0.78, dashArray: '7, 7' }).addTo(lMap);
+    }
+    const allPts = d.items.map(x => [x.lat, x.lng]);
+    if (fitAll && allPts.length) {
+      if (allPts.length === 1) lMap.setView(allPts[0], 14);
+      else lMap.fitBounds(L.latLngBounds(allPts), { padding: [46, 46], maxZoom: 15 });
+    }
+  } else {
+    renderFallbackMap();
+  }
+}
+
+function renderFallbackMap() {
+  const box = document.getElementById('fallback-map');
+  box.style.display = 'block';
+  const d = getDayData();
+  const items = d.items;
+  const W = box.clientWidth || 700, H = box.clientHeight || 500;
+  const pad = 74;
+  const lats = items.map(x => x.lat), lngs = items.map(x => x.lng);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const spanLat = Math.max(maxLat - minLat, 0.004), spanLng = Math.max(maxLng - minLng, 0.004);
+
+  const proj = x => [
+    pad + ((x.lng - minLng) / spanLng) * (W - pad * 2),
+    H - pad - ((x.lat - minLat) / spanLat) * (H - pad * 2)
+  ];
+  const coords = items.map(proj);
+  const mainCoords = items.map((x, i) => x.optional ? null : coords[i]).filter(Boolean);
+  const pathD = mainCoords.length >= 2 ? 'M ' + mainCoords.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ') : '';
+
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs><pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M 44 0 L 0 0 0 44" fill="none" stroke="#d5e1f2" stroke-width="1"/></pattern></defs>
+    <rect width="100%" height="100%" fill="url(#grid)"/>
+    ${pathD ? `<path d="${pathD}" fill="none" stroke="#223661" stroke-width="3" stroke-dasharray="7 6" opacity="0.72"/>` : ''}
+    ${items.map((x, i) => {
+      const [px, py] = coords[i];
+      const col = pinColor[x.cat] || '#2d5aa8';
+      const isAct = i === activeIdx;
+      const shortName = x.title.length > 14 ? x.title.slice(0, 14) + '…' : x.title;
+      return `<g style="cursor:pointer" data-fpin="${i}">
+        <circle cx="${px}" cy="${py}" r="${isAct ? 17 : 13}" fill="${col}" stroke="#fff" stroke-width="3"/>
+        <text x="${px}" y="${py + 4.5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${i + 1}</text>
+        <rect x="${px + 18}" y="${py - 12}" width="${shortName.length * 12 + 16}" height="24" rx="8" fill="${isAct ? '#223661' : '#ffffff'}" stroke="#cbd7ea" opacity="0.96"/>
+        <text x="${px + 26}" y="${py + 4}" fill="${isAct ? '#fff' : '#222d42'}" font-size="12" font-weight="700">${safe(shortName)}</text>
+      </g>`;
+    }).join('')}
+  </svg>`;
+  box.querySelectorAll('[data-fpin]').forEach(g => g.addEventListener('click', () => selectPoi(Number(g.dataset.fpin), false)));
+}
+
+function initLeaflet() {
+  const statusEl = document.getElementById('map-status');
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(css);
+
+  const script = document.createElement('script');
+  script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  const timer = setTimeout(() => {
+    if (!leafletReady) {
+      statusEl.textContent = '离线矢量路线图（联网自动升级街道底图）';
+      renderFallbackMap();
+    }
+  }, 3500);
+
+  script.onload = () => {
+    clearTimeout(timer);
+    try {
+      lMap = L.map('leaflet-map', { zoomControl: true }).setView([35.665, 139.705], 13);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(lMap);
+      leafletReady = true;
+      document.getElementById('fallback-map').style.display = 'none';
+      statusEl.textContent = '高清街道地图 · 点击卡片或标点联动';
+      renderMap(true);
+    } catch {
+      statusEl.textContent = '离线矢量路线图';
+      renderFallbackMap();
+    }
+  };
+  script.onerror = () => {
+    clearTimeout(timer);
+    statusEl.textContent = '离线矢量路线图（无外网自动启用）';
+    renderFallbackMap();
+  };
+  document.head.appendChild(script);
+}
+
+function renderPrepAndBudget() {
+  const checked = JSON.parse(store.getItem('pi_checks_v2') || '{}');
+  document.getElementById('check-grid').innerHTML = checks.map(([id, t, desc]) =>
+    `<label class="check-item ${checked[id] ? 'done' : ''}"><input type="checkbox" data-cid="${id}" ${checked[id] ? 'checked' : ''}><span><strong>${safe(t)}</strong><small>${safe(desc)}</small></span></label>`
+  ).join('');
+  document.querySelectorAll('[data-cid]').forEach(el => el.addEventListener('change', () => {
+    checked[el.dataset.cid] = el.checked;
+    store.setItem('pi_checks_v2', JSON.stringify(checked));
+    el.closest('.check-item').classList.toggle('done', el.checked);
+  }));
+
+  document.getElementById('budget-grid').innerHTML = budget.map(([k, v, n]) =>
+    `<div class="b-row"><span><strong>${safe(k)}</strong><small>${safe(n)}</small></span><strong>${safe(v)}</strong></div>`
+  ).join('');
+}
+
+document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.nav-tab').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${b.dataset.tab}`));
+  if (b.dataset.tab === 'map' && leafletReady && lMap) setTimeout(() => lMap.invalidateSize(), 60);
+}));
+
+document.getElementById('fit-bounds-btn').addEventListener('click', () => renderMap(true));
+document.getElementById('copy-day-btn').addEventListener('click', () => {
+  const d = getDayData();
+  const txt = `${d.label} ${d.title}\n动线：${d.flow}\n\n` + d.items.map((x, i) => `${i + 1}. [${x.time}] ${x.title}\n   ${x.meta}\n   ${x.body.replace(/<[^>]+>/g, '')}\n   费用：${x.cost}`).join('\n\n');
+  navigator.clipboard?.writeText(txt).then(() => toast('已复制当日攻略文本')).catch(() => toast('复制失败，请手动选取'));
+});
+
+window.addEventListener('resize', () => { if (!leafletReady) renderFallbackMap(); });
+
+let tierFilter = 'all';
+let shopFilter = 'all';
+function renderShopDeals() {
+  const tiers = [['all',`全部等级（${deals.length}款）`],['S','🔥 S 级（省 45–68%）'],['A','⭐ A 级（省 35–44%）'],['B','B 级（限定/顺带）']];
+  document.getElementById('tier-filters').innerHTML = tiers.map(([k, lbl]) =>
+    `<button class="sf-btn ${tierFilter === k ? 'active' : ''}" data-tf="${k}">${lbl}</button>`
+  ).join('');
+  document.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => {
+    tierFilter = b.dataset.tf;
+    renderShopDeals();
+  }));
+
+  const filters = [['all','全部门店'],['alpen','D4 早 Alpen TOKYO'],['d4','D4 原宿/表参道/涩谷'],['tobu','D5 东武百货池袋'],['drug','药妆＆高奢护肤']];
+  document.getElementById('shop-filters').innerHTML = filters.map(([k, lbl]) =>
+    `<button class="sf-btn ${shopFilter === k ? 'active' : ''}" data-sf="${k}">${lbl}</button>`
+  ).join('');
+  document.querySelectorAll('[data-sf]').forEach(b => b.addEventListener('click', () => {
+    shopFilter = b.dataset.sf;
+    renderShopDeals();
+  }));
+
+  const bought = JSON.parse(store.getItem('pi_bought_v1') || '{}');
+  const list = deals.filter(x => (tierFilter === 'all' || x.tier === tierFilter) && (shopFilter === 'all' || x.storeKey === shopFilter));
+  document.getElementById('deal-grid').innerHTML = list.map(x => {
+    const imgUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(x.q)}`;
+    return `<article class="deal-card ${bought[x.id] ? 'bought' : ''}">
+      <div class="deal-top">
+        <div>
+          <div class="deal-store"><span class="tier-pill tier-${x.tier}">${x.tier}级</span>${safe(x.store)}</div>
+          <h4 class="deal-title">${safe(x.brand)} · ${safe(x.name)}</h4>
+        </div>
+        <span class="deal-save ${x.tier === 'B' ? 'mid' : ''}">${safe(x.save)}</span>
+      </div>
+      <div class="deal-prices">
+        <div><span>中国官价/主流</span><strong>${safe(x.cn)}</strong></div>
+        <div><span>日本含税 → 折后到手</span><strong>${safe(x.jp)}</strong></div>
+      </div>
+      <div class="deal-foot">
+        <label class="deal-check"><input type="checkbox" data-bid="${x.id}" ${bought[x.id] ? 'checked' : ''}>已看 / 已入手</label>
+        <a href="${imgUrl}" target="_blank" rel="noopener">看实拍图 ↗</a>
+      </div>
+    </article>`;
+  }).join('');
+
+  document.querySelectorAll('[data-bid]').forEach(el => el.addEventListener('change', () => {
+    bought[el.dataset.bid] = el.checked;
+    store.setItem('pi_bought_v1', JSON.stringify(bought));
+    el.closest('.deal-card').classList.toggle('bought', el.checked);
+  }));
+}
+
+renderDayBar();
+renderSidebar();
+renderShopDeals();
+renderPrepAndBudget();
+initLeaflet();
+</script>
+</body>
+</html>
