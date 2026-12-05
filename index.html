@@ -207,6 +207,40 @@ a:hover{text-decoration:underline}
   .sidebar{width:100%;max-width:100%;flex:1;border-right:0}
   .check-grid,.budget-grid{grid-template-columns:1fr}
 }
+  
+.scan-wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.scan-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.scan-card h3{margin:0;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.scan-upload{border:2px dashed #c7d5ec;border-radius:14px;background:#f7faff;padding:18px;text-align:center;cursor:pointer;transition:.15s}
+.scan-upload:hover{border-color:var(--navy);background:#eef4ff}
+.scan-upload input{display:none}
+.scan-preview{max-height:240px;max-width:100%;border-radius:10px;display:none;margin:0 auto 8px;border:1px solid var(--border)}
+.scan-btns{display:flex;flex-wrap:wrap;gap:8px}
+.scan-btn{border:0;border-radius:10px;padding:10px 15px;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.scan-btn.primary{background:var(--navy);color:#fff}
+.scan-btn.primary:disabled{opacity:.55;cursor:not-allowed}
+.scan-btn.soft{background:#eef3fb;color:var(--navy)}
+.scan-btn.accent{background:#ffeef3;color:#b82557}
+.scan-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scan-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
+.scan-field input,.scan-field select{border:1px solid #d5deec;border-radius:10px;padding:9px 11px;font-size:14px;color:var(--navy);background:#fff;font-family:inherit}
+.calc-banner{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#f3f7ff;border:1px solid #dce6f7;border-radius:12px;padding:11px 12px}
+.calc-banner div span{display:block;font-size:11px;color:var(--muted)}
+.calc-banner div strong{font-size:16px;color:var(--navy)}
+.calc-banner .rmb-big{color:#b82557;font-size:18px}
+.ai-result{display:none;flex-direction:column;gap:10px;background:#fff;border:1.5px solid #cbd9f0;border-radius:16px;padding:16px 18px}
+.ai-result.show{display:flex}
+.ai-verdict{padding:10px 12px;border-radius:11px;font-size:13.5px;font-weight:700;background:#eef9f1;color:#146c38;border:1px solid #c6ebd0}
+.ai-verdict.skip{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+.ai-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ai-box{background:#f8fafd;border:1px solid #e8eef7;border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.5}
+.ai-box b{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.ai-box.full{grid-column:1 / -1}
+.cfg-panel{display:none;flex-direction:column;gap:10px;padding-top:8px;border-top:1px dashed #e2e8f0}
+.cfg-panel.open{display:flex}
+.scan-hist-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #edf1f7;font-size:12.5px}
+@media(max-width:680px){.scan-row,.calc-banner,.ai-grid{grid-template-columns:1fr}}
+
   </style>
 </head>
 <body>
@@ -223,6 +257,7 @@ a:hover{text-decoration:underline}
       <button class="nav-tab active" data-tab="map">地图行程</button>
       <button class="nav-tab" data-tab="shop">必买比价</button>
       <button class="nav-tab" data-tab="prep">出发前＆速查</button>
+      <button class="nav-tab" data-tab="scan">📸 拍吊牌</button>
       <button class="nav-tab" data-tab="budget">个人预算</button>
     </nav>
     <div class="top-right">
@@ -317,6 +352,114 @@ a:hover{text-decoration:underline}
               <p>1. <strong>银联优计划（云闪付/微信搜「优计划」）</strong>：确认已绑工银银联卡享超级汇率（414.09→413.67）；<strong>⚠️ 先充完 ¥2,000 Suica 后</strong>，再报名「工银银联手机 Pay 1% 返现（限 1 次封顶 ¥50）」。</p>
               <p>2. <strong>工行星座 Visa</strong>：在「工银 e 生活」确认 12 月 1% 无上限返现已续期；在微信 <strong>「V 享臻选」</strong> 领《境外交通笔笔返》（$2×5）＋《境外生活随机返》（线下满 $10）。<strong>POS 机永远选 JPY，拒选 CNY！</strong></p>
               <p>3. <strong>携程 App「全球购」切东京</strong>：领 Tory Burch（4%返现）、Alpen（5%券）、唐吉诃德（7%券）、松本清（7%券）、西武/松屋（2%–5%返现）；大众点评领「东武百货池袋」93/95 折券；微信/支付宝领日本满减红包。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-scan" class="view">
+      <div class="page-view">
+        <div class="page-inner">
+          <div class="scan-wrap">
+            <div>
+              <h2 style="margin:0 0 4px">📸 拍吊牌 · 东京实时比价＆穿搭助手</h2>
+              <p class="page-sub" style="margin:0">已内置 Joey 画像（160cm/50kg · 已有 Beta AR · 不买硬壳/羽绒/内衣/高奢护肤）。拍吊牌或输日元即可秒算折后人民币、对比国内＆首尔价、判断是否适合你并给穿搭！</p>
+            </div>
+
+            <div class="scan-card">
+              <h3>1. 选择当前门店＆拍照 / 输价 <span id="ai-status-pill" style="font-size:11.5px;font-weight:700;color:#2b5399;background:#eef4ff;padding:3px 9px;border-radius:99px">离线计算已就绪</span></h3>
+
+              <div class="scan-field">
+                <label for="scan-store">当前购物门店（自动套用免税＋优惠券＋工行卡返现）</label>
+                <select id="scan-store">
+                  <option value="road0">路面 0% 免税店（mont-bell / 北面 / 鬼冢虎 / PORTER / BEAMS · 10%免税+Visa 1%）</option>
+                  <option value="tobu93">东武百货池袋（93折＋10%免税＋银联手机Pay 1%返现 · 0%手续费）</option>
+                  <option value="tobu95">东武百货池袋（95折＋10%免税＋银联优计划 · 0%手续费）</option>
+                  <option value="alpen">Alpen TOKYO 新宿（5%携程/Klook券＋10%免税＋Visa 1%）</option>
+                  <option value="snowpeak">Snow Peak 表参道（7%券＋10%免税＋Visa 1%）</option>
+                  <option value="donki">唐吉诃德 / 松本清（7%券＋10%免税＋Visa 1%）</option>
+                  <option value="tb_ginza">银座 Tory Burch（0%免税＋携程 4% 返现＋Visa 1%）</option>
+                  <option value="taxed">不满免税 / 含税直付（仅刷 Visa Apple Pay 1% 返现）</option>
+                </select>
+              </div>
+
+              <label class="scan-upload" id="scan-drop">
+                <input type="file" id="scan-file" accept="image/*" capture="environment">
+                <img id="scan-preview" class="scan-preview" alt="吊牌预览">
+                <div id="scan-upload-hint">
+                  <div style="font-size:26px;margin-bottom:4px">📷</div>
+                  <strong style="font-size:14.5px;color:var(--navy)">点这里直接拍吊牌 / 从相册选图</strong>
+                  <div style="font-size:12px;color:var(--muted);margin-top:3px">尽量拍清品牌名、品番（如 #1106732）和日元含税价</div>
+                </div>
+              </label>
+
+              <div class="scan-row">
+                <div class="scan-field">
+                  <label for="scan-jpy">手动输入日元价（JPY · 含税吊牌价）</label>
+                  <input type="number" id="scan-jpy" placeholder="例如 17600（拍照后也可留空让 AI 读）" inputmode="numeric">
+                </div>
+                <div class="scan-field">
+                  <label for="scan-kw">品牌 / 品番关键词（可选 · 秒查内置 54 款库）</label>
+                  <input type="text" id="scan-kw" placeholder="例如 1106732 / Gamma / Mexico 66">
+                </div>
+              </div>
+
+              <div class="calc-banner" id="calc-banner">
+                <div><span>吊牌含税日元</span><strong id="out-jpy">— JPY</strong></div>
+                <div><span>免税＋叠券后实付</span><strong id="out-net-jpy">— JPY</strong></div>
+                <div><span>折合最终人民币</span><strong class="rmb-big" id="out-rmb">约 ¥—</strong></div>
+              </div>
+
+              <div class="scan-btns">
+                <button class="scan-btn primary" id="btn-ai-scan">✨ AI 拍图深度比价＆给穿搭</button>
+                <button class="scan-btn soft" id="btn-copy-prompt">📋 免 Key：复制提问口令</button>
+                <button class="scan-btn soft" id="btn-toggle-cfg">⚙️ 设置 AI Key</button>
+              </div>
+
+              <div class="cfg-panel" id="cfg-panel">
+                <div style="font-size:12px;color:var(--muted);line-height:1.5">
+                  <strong>🔒 隐私说明：</strong>API Key 仅保存在你当前手机浏览器本地（<code>localStorage</code>），不会上传到任何第三方服务器。日本直连推荐 <strong>Gemini（免费额度够用整趟旅行）</strong> 或 <strong>通义千问 Qwen-VL</strong>。
+                </div>
+                <div class="scan-row">
+                  <div class="scan-field">
+                    <label for="cfg-provider">AI 接口类型</label>
+                    <select id="cfg-provider">
+                      <option value="gemini">Google Gemini（推荐 · 日本直连秒出）</option>
+                      <option value="qwen">通义千问 Qwen-VL（阿里云百炼）</option>
+                      <option value="openai">自定义 OpenAI 兼容视觉接口</option>
+                    </select>
+                  </div>
+                  <div class="scan-field">
+                    <label for="cfg-model">模型名称</label>
+                    <input type="text" id="cfg-model" value="gemini-2.5-flash">
+                  </div>
+                </div>
+                <div class="scan-field" id="cfg-url-wrap" style="display:none">
+                  <label for="cfg-url">接口地址（Endpoint URL）</label>
+                  <input type="text" id="cfg-url" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions">
+                </div>
+                <div class="scan-field">
+                  <label for="cfg-key">API Key</label>
+                  <input type="password" id="cfg-key" placeholder="粘贴你的 API Key，点下方保存即可">
+                </div>
+                <div class="scan-btns">
+                  <button class="scan-btn primary" id="btn-save-cfg">保存配置到本机</button>
+                  <button class="scan-btn accent" id="btn-clear-cfg">清除 Key</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ai-result" id="ai-result"></div>
+
+            <div class="scan-card" id="scan-local-matches" style="display:none">
+              <h3>📚 命中你本次东京必买清单（内置实价＆穿搭）</h3>
+              <div id="scan-match-list" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+
+            <div class="scan-card" id="scan-hist-card" style="display:none">
+              <h3>🕘 最近比价记录 <button class="scan-btn soft" id="btn-clear-hist" style="padding:4px 10px;font-size:11.5px">清空</button></h3>
+              <div id="scan-hist-list" style="display:flex;flex-direction:column;gap:6px"></div>
             </div>
           </div>
         </div>
@@ -661,7 +804,289 @@ function renderDayBar() {
     activeDayId = b.dataset.day;
     activeIdx = 0;
     store.setItem('pi_day_v2', activeDayId);
-    renderDayBar();
+    
+function initTagScanner() {
+  const storeRules = {
+    road0:    { name:'路面 0% 免税店', taxDiv:1.1, disc:1.00, fx:0.041283, note:'10%免税 + Visa Apple Pay 1%返现' },
+    tobu93:   { name:'东武百货池袋 93折', taxDiv:1.1, disc:0.93, fx:0.040995, note:'10%免税 + 93折券 + 银联手机Pay 1%' },
+    tobu95:   { name:'东武百货池袋 95折', taxDiv:1.1, disc:0.95, fx:0.041388, note:'10%免税 + 95折券 + 银联优计划' },
+    alpen:    { name:'Alpen TOKYO 新宿', taxDiv:1.1, disc:0.95, fx:0.041283, note:'10%免税 + 5%券 + Visa 1%' },
+    snowpeak: { name:'Snow Peak 表参道', taxDiv:1.1, disc:0.93, fx:0.041283, note:'10%免税 + 7%券 + Visa 1%' },
+    donki:    { name:'唐吉诃德 / 松本清', taxDiv:1.1, disc:0.93, fx:0.041283, note:'10%免税 + 7%券 + Visa 1%' },
+    tb_ginza: { name:'银座 Tory Burch', taxDiv:1.1, disc:0.96, fx:0.041283, note:'0%免税 + 携程4%返现 + Visa 1%' },
+    taxed:    { name:'含税直付（不免税）', taxDiv:1.0, disc:1.00, fx:0.041283, note:'仅 Visa Apple Pay 1% 返现' }
+  };
+
+  let imgDataUrl = '';
+  let imgBase64 = '';
+  const elStore = document.getElementById('scan-store');
+  const elJpy = document.getElementById('scan-jpy');
+  const elKw = document.getElementById('scan-kw');
+  const elFile = document.getElementById('scan-file');
+  const elPreview = document.getElementById('scan-preview');
+  const elHint = document.getElementById('scan-upload-hint');
+  const elResult = document.getElementById('ai-result');
+  const elCfgPanel = document.getElementById('cfg-panel');
+  const elProv = document.getElementById('cfg-provider');
+  const elModel = document.getElementById('cfg-model');
+  const elUrlWrap = document.getElementById('cfg-url-wrap');
+  const elUrl = document.getElementById('cfg-url');
+  const elKey = document.getElementById('cfg-key');
+  const elPill = document.getElementById('ai-status-pill');
+
+  function loadCfg() {
+    try { return JSON.parse(store.getItem('joey_scan_cfg_v1') || '{}'); } catch { return {}; }
+  }
+  function syncCfgUI() {
+    const c = loadCfg();
+    if (c.provider) elProv.value = c.provider;
+    if (c.model) elModel.value = c.model;
+    if (c.url) elUrl.value = c.url;
+    if (c.key) elKey.value = c.key;
+    elUrlWrap.style.display = elProv.value === 'gemini' ? 'none' : 'flex';
+    elPill.textContent = c.key ? `AI 已就绪 (${c.model || c.provider})` : '离线计算已就绪（未配 AI Key）';
+    elPill.style.background = c.key ? '#eef9f1' : '#eef4ff';
+    elPill.style.color = c.key ? '#146c38' : '#2b5399';
+  }
+  syncCfgUI();
+
+  elProv.addEventListener('change', () => {
+    if (elProv.value === 'gemini') {
+      elModel.value = 'gemini-2.5-flash';
+      elUrlWrap.style.display = 'none';
+    } else if (elProv.value === 'qwen') {
+      elModel.value = 'qwen-vl-max';
+      elUrl.value = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
+      elUrlWrap.style.display = 'flex';
+    } else {
+      elModel.value = 'gpt-4o-mini';
+      elUrl.value = 'https://api.openai.com/v1/chat/completions';
+      elUrlWrap.style.display = 'flex';
+    }
+  });
+
+  document.getElementById('btn-toggle-cfg').addEventListener('click', () => elCfgPanel.classList.toggle('open'));
+  document.getElementById('btn-save-cfg').addEventListener('click', () => {
+    const cfg = { provider: elProv.value, model: elModel.value.trim(), url: elUrl.value.trim(), key: elKey.value.trim() };
+    store.setItem('joey_scan_cfg_v1', JSON.stringify(cfg));
+    syncCfgUI();
+    elCfgPanel.classList.remove('open');
+    toast('AI 接口配置已保存到本机');
+  });
+  document.getElementById('btn-clear-cfg').addEventListener('click', () => {
+    store.removeItem('joey_scan_cfg_v1');
+    elKey.value = '';
+    syncCfgUI();
+    toast('已清除本机 API Key');
+  });
+
+  function calcPrice(jpyVal) {
+    const r = storeRules[elStore.value] || storeRules.road0;
+    const jpy = Number(jpyVal);
+    if (!jpy || jpy <= 0) {
+      document.getElementById('out-jpy').textContent = '— JPY';
+      document.getElementById('out-net-jpy').textContent = '— JPY';
+      document.getElementById('out-rmb').textContent = '约 ¥—';
+      return null;
+    }
+    const netJpy = Math.round((jpy / r.taxDiv) * r.disc);
+    const rmb = Math.round(netJpy * r.fx);
+    document.getElementById('out-jpy').textContent = `${jpy.toLocaleString()} JPY`;
+    document.getElementById('out-net-jpy').textContent = `${netJpy.toLocaleString()} JPY`;
+    document.getElementById('out-rmb').textContent = `约 ¥${rmb.toLocaleString()}`;
+    return { jpy, netJpy, rmb, rule: r };
+  }
+
+  function updateLocalMatches() {
+    const kw = elKw.value.trim().toLowerCase();
+    const box = document.getElementById('scan-local-matches');
+    const listEl = document.getElementById('scan-match-list');
+    if (!kw) { box.style.display = 'none'; return; }
+    const hits = deals.filter(d => (`${d.brand} ${d.name} ${d.store} ${d.q}`).toLowerCase().includes(kw)).slice(0, 4);
+    if (!hits.length) { box.style.display = 'none'; return; }
+    box.style.display = 'flex';
+    listEl.innerHTML = hits.map(h => `<div class="ai-box">
+      <b>${safe(h.brand)} · ${safe(h.name)}</b>
+      <div>国内：<strong>${safe(h.cn)}</strong> ｜ 东京：<strong>${safe(h.jp)}</strong>（${safe(h.save)}）</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px">门店：${safe(h.store)}</div>
+    </div>`).join('');
+  }
+
+  elStore.addEventListener('change', () => calcPrice(elJpy.value));
+  elJpy.addEventListener('input', () => calcPrice(elJpy.value));
+  elKw.addEventListener('input', updateLocalMatches);
+
+  elFile.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1024;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        imgDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        imgBase64 = imgDataUrl.split(',')[1];
+        elPreview.src = imgDataUrl;
+        elPreview.style.display = 'block';
+        elHint.style.display = 'none';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function buildPromptText() {
+    const r = storeRules[elStore.value] || storeRules.road0;
+    const manualJpy = elJpy.value.trim();
+    const manualKw = elKw.value.trim();
+    const calc = calcPrice(manualJpy);
+    return `你是 Joey 的东京专属购物顾问。请根据这张吊牌/商品照片（以及补充信息）给出精准购买决策。
+【Joey 个人档案】
+- 女生，身高 160cm，体重 50kg（日码常穿 S/M，裤子偏好短腿版/九分显高，鞋码正常）。
+- 刚买了始祖鸟 Beta AR 硬壳冲锋衣 → 不需要同质硬壳，不需要羽绒服，不需要内衣，不需要高奢护肤。
+- 最需要：冬/秋/夏高性价比内搭、160cm 显瘦户外神裤、能装 13–14 寸电脑的高性价比通勤包、mont-bell 轻山系小包与配件。
+【当前购物门店与折扣】
+- 门店：${r.name}（${r.note}；换算公式：含税日元 ÷ ${r.taxDiv} × ${r.disc} × ${r.fx} ≈ 人民币到手价）。
+${manualJpy ? `- 用户补充吊牌日元价：${manualJpy} JPY（折后约 ¥${calc ? calc.rmb : ''} 人民币）。` : ''}
+${manualKw ? `- 用户补充品牌/型号：${manualKw}。` : ''}
+
+请严格以纯 JSON 格式返回（不要加 markdown 代码块以外的多余废话），字段如下：
+{
+  "item": "识别出的品牌、商品名称与品番",
+  "jpy_tax_in": 17600,
+  "jp_rmb": "折后约人民币多少元（按上述门店公式算）",
+  "cn_price": "中国大陆官方价/主流到手价估算",
+  "kr_price": "首尔百货叠满退税与返现后的估算价（约标价×0.84）",
+  "buy_verdict": "建议买 / 可买 / 不建议买（一句话说明最核心原因）",
+  "suitable": "适不适合 160cm/50kg 的 Joey？是否与 Beta AR/不买清单冲突？建议试什么尺码？",
+  "colors": "推荐入手的 2-3 个显白百搭颜色",
+  "styling": "具体穿搭方案（可结合 Beta AR、本次东京买的内搭/神裤/鞋包，或衣柜日常牛仔裤/风衣/白衬衫）"
+}`;
+  }
+
+  document.getElementById('btn-copy-prompt').addEventListener('click', () => {
+    const r = storeRules[elStore.value] || storeRules.road0;
+    const calc = calcPrice(elJpy.value);
+    const txt = `帮我看看这张日本商品吊牌：
+- 当前门店：${r.name}（${r.note}）${calc ? `
+- 吊牌价 ${calc.jpy} JPY → 折后约 ¥${calc.rmb} 人民币` : ''}${elKw.value.trim() ? `
+- 型号/品牌：${elKw.value.trim()}` : ''}
+- 我的情况：女生 160cm/50kg，刚买了始祖鸟 Beta AR，不买硬壳/羽绒服/内衣/高奢护肤，偏爱高性价比冬秋夏内搭、显瘦户外裤、轻山系小包和装电脑通勤包。
+请告诉我：1）吊牌日元多少、折后人民币多少；2）国内买多少钱、首尔叠满返现买多少钱；3）适不适合我、选什么码；4）推荐颜色和怎么穿搭。`;
+    navigator.clipboard?.writeText(txt).then(() => toast('已复制提问口令，直接配图发给任意 AI 即可！')).catch(() => toast('复制失败'));
+  });
+
+  function renderHistory() {
+    let hist = [];
+    try { hist = JSON.parse(store.getItem('joey_scan_hist_v1') || '[]'); } catch {}
+    const card = document.getElementById('scan-hist-card');
+    const list = document.getElementById('scan-hist-list');
+    if (!hist.length) { card.style.display = 'none'; return; }
+    card.style.display = 'flex';
+    list.innerHTML = hist.slice(0, 8).map(h => `<div class="scan-hist-item">
+      <div><strong>${safe(h.item)}</strong><div style="color:var(--muted);font-size:11.5px">${safe(h.jpy)} JPY → ${safe(h.rmb)} ｜ ${safe(h.verdict)}</div></div>
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap">${safe(h.time)}</span>
+    </div>`).join('');
+  }
+  renderHistory();
+  document.getElementById('btn-clear-hist').addEventListener('click', () => {
+    store.removeItem('joey_scan_hist_v1');
+    renderHistory();
+  });
+
+  function renderAIResult(data) {
+    const jpyNum = Number(String(data.jpy_tax_in || '').replace(/[^\d]/g, '')) || Number(elJpy.value) || 0;
+    const exact = jpyNum ? calcPrice(jpyNum) : null;
+    if (jpyNum && !elJpy.value) elJpy.value = jpyNum;
+    const rmbShow = exact ? `约 ¥${exact.rmb}（实付 ${exact.netJpy.toLocaleString()} JPY）` : (data.jp_rmb || '—');
+    const isSkip = /不建议|跳过|重复|贵|别买/.test(data.buy_verdict || '');
+    elResult.innerHTML = `
+      <div class="ai-verdict ${isSkip ? 'skip' : ''}">${isSkip ? '⚠️' : '✅'} ${safe(data.buy_verdict || '分析完成')}</div>
+      <div class="ai-grid">
+        <div class="ai-box full"><b>🏷️ 识别商品＆品番</b>${safe(data.item || '—')}</div>
+        <div class="ai-box"><b>💴 日本吊牌价 → 折后到手</b>${jpyNum ? jpyNum.toLocaleString() + ' JPY → ' : ''}<strong style="color:#b82557">${safe(rmbShow)}</strong></div>
+        <div class="ai-box"><b>🌏 国内 vs 首尔叠满比价</b>国内：${safe(data.cn_price || '—')}<br>首尔：${safe(data.kr_price || '—')}</div>
+        <div class="ai-box full"><b>🧍‍♀️ 适不适合你（160cm/50kg · 尺码建议）</b>${safe(data.suitable || '—')}</div>
+        <div class="ai-box"><b>🎨 推荐颜色</b>${safe(data.colors || '—')}</div>
+        <div class="ai-box"><b>👗 穿搭建议</b>${safe(data.styling || '—')}</div>
+      </div>`;
+    elResult.classList.add('show');
+
+    try {
+      const hist = JSON.parse(store.getItem('joey_scan_hist_v1') || '[]');
+      hist.unshift({ item: data.item || '未命名商品', jpy: jpyNum || '—', rmb: exact ? `约 ¥${exact.rmb}` : (data.jp_rmb || '—'), verdict: data.buy_verdict || '', time: new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) });
+      store.setItem('joey_scan_hist_v1', JSON.stringify(hist.slice(0, 15)));
+      renderHistory();
+    } catch {}
+  }
+
+  document.getElementById('btn-ai-scan').addEventListener('click', async () => {
+    const cfg = loadCfg();
+    if (!cfg.key) {
+      elCfgPanel.classList.add('open');
+      toast('请先填一次 API Key（或点「免 Key 复制提问口令」）');
+      return;
+    }
+    if (!imgBase64 && !elKw.value.trim() && !elJpy.value.trim()) {
+      toast('请先拍一张吊牌照，或输入品牌型号/日元价');
+      return;
+    }
+    const btn = document.getElementById('btn-ai-scan');
+    btn.disabled = true;
+    btn.textContent = '⏳ 正在识图比价＆生成穿搭…';
+    try {
+      const prompt = buildPromptText();
+      let rawText = '';
+      if ((cfg.provider || 'gemini') === 'gemini') {
+        const model = cfg.model || 'gemini-2.5-flash';
+        const parts = [{ text: prompt }];
+        if (imgBase64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: imgBase64 } });
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } })
+        });
+        const j = await resp.json();
+        if (!resp.ok) throw new Error(j.error?.message || `HTTP ${resp.status}`);
+        rawText = j.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      } else {
+        const endpoint = cfg.url || 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
+        const content = [{ type: 'text', text: prompt }];
+        if (imgDataUrl) content.push({ type: 'image_url', image_url: { url: imgDataUrl } });
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.key}` },
+          body: JSON.stringify({ model: cfg.model || 'qwen-vl-max', messages: [{ role: 'user', content }] })
+        });
+        const j = await resp.json();
+        if (!resp.ok) throw new Error(j.error?.message || `HTTP ${resp.status}`);
+        rawText = j.choices?.[0]?.message?.content || '';
+      }
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      const parsed = JSON.parse(m ? m[0] : cleaned);
+      renderAIResult(parsed);
+      toast('识图比价完成！');
+    } catch (err) {
+      elResult.innerHTML = `<div class="ai-verdict skip">❌ 调用失败：${safe(err.message)}<div style="font-weight:400;margin-top:4px;font-size:12px">请检查 API Key 或网络；也可直接点「📋 免 Key 复制提问口令」发给任意 AI。</div></div>`;
+      elResult.classList.add('show');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ AI 拍图深度比价＆给穿搭';
+    }
+  });
+}
+
+initTagScanner();
+renderDayBar();
     renderSidebar();
     renderMap(true);
   }));
